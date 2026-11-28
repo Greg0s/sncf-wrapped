@@ -2,6 +2,8 @@
 
 Pitfalls this project already hit. Add a lesson only if it is non-obvious and would bite again: symptom → cause → rule, at most 3 lines. Newest first.
 
+- **Landing stops felt violent with a mouse wheel**: one notch makes the browser's mandatory snap jump a full screen in ~300 ms, and wheel/trackpad momentum can skip a second stop. → `useStops` takes over the wheel: one gesture = one stop, glided over ~1.1 s with snap suspended, the gesture's tail ignored. Touch keeps native snap.
+
 - **`import.meta.env.BASE_URL` is `/` under Vitest even when the config's `base` differs** (vite-node, used by the prerender, does get the real base). → Tests of path helpers compare against `BASE_URL`, and `prerender.tsx` checks the base against the built asset paths.
 
 - **The landing is prerendered at build time (`scripts/prerender.tsx`) and hydrated.** Reading `window`/`matchMedia` while rendering crashes the build or makes hydration mismatch (in production React the server markup silently wins). → Keep landing render code DOM-free; decide viewer-specific things in effects or CSS media queries.

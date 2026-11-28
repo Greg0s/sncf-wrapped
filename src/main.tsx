@@ -8,6 +8,7 @@ import '@fontsource/schibsted-grotesk/700.css'
 import '@fontsource/schibsted-grotesk/800.css'
 import '@fontsource/schibsted-grotesk/900.css'
 import './styles/global.css'
+import './styles/landing.css'
 import App, { isDebug } from './App'
 import { routeOf } from './lib/routes'
 

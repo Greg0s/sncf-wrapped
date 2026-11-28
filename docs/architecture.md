@@ -23,8 +23,8 @@ CSV file ─▶ decode ─▶ parseSncfCsv ─▶ buildTripDataset ─▶ comput
 | `src/lib/routes.ts` | Public pages' URLs, titles and descriptions; link and history helpers |
 | `src/lib/css.ts` | Turns the mockup's inline CSS strings into React `style` objects |
 | `src/components/wrapped/` | The 8 screens, `useReveal.ts` (all scroll/reveal animations), `Wrapped.tsx` |
-| `src/components/landing/`, `data/` | Landing + import modal, and the "get your data" (GDPR e-mail) page |
-| `src/components/Logo.tsx` | The brand mark (landing header, shareable card); its line draws itself once, on the landing's first appearance |
+| `src/components/landing/`, `data/` | Landing + import modal, and the "get your data" (GDPR e-mail) page. The landing is five full-screen "stops" along a train line: `stops.ts` (pure motion math, tested), `useStops.ts` (scroll-driven rendering, gentle wheel/keyboard glide), `LandingDemo.tsx` (coded wrapped example with fictional data), layout in `src/styles/landing.css` |
+| `src/components/Logo.tsx` | The brand mark (landing hero, shareable card); its line draws itself once, on the landing's first appearance |
 | `src/components/debug/` | Calculation panel, reachable with `?debug` |
 | `public/` | Copied as-is into `dist/`: the favicon set (`favicon.svg`, the same drawing as `Logo.tsx`, plus PNG fallbacks). Never user data |
 | `scripts/` | `build-stations.mjs` (referential), `inspect-csv.ts` (console), `make-sample-csv.ts` (fictional exports), `prerender.tsx` (public pages → static HTML, see below) |
