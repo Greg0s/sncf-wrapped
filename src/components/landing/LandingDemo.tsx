@@ -140,7 +140,7 @@ export function LandingDemo({ active }: { active: boolean }) {
 
   return (
     <div className={`demo${paused ? ' is-paused' : ''}`} ref={root}>
-      <p className="sr-only">Exemple de wrapped, avec des trajets fictifs : 31 144 km parcourus, 2 438 € dépensés, Marseille en ville la plus visitée.</p>
+      <p className="sr-only">Exemple fictif : 31 144 km, 2 438 €, Marseille en tête des villes.</p>
       <div className="demo-segs" aria-hidden="true">
         {LINES.map((_, i) => (
           <i key={i}>

@@ -13,16 +13,16 @@ import { useStops } from "./useStops";
  */
 
 const BLURRED_ANSWERS = [
-  { label: "Votre ville la plus visitée", value: "Marseille" },
-  { label: "Ce que le train vous a coûté", value: "2 438 €" },
-  { label: "Vos kilomètres parcourus", value: "31 144 km" },
-  { label: "Votre trajet fétiche", value: "Nantes → Paris" },
+  { label: "Ville la plus visitée", value: "Marseille" },
+  { label: "Budget train", value: "2 438 €" },
+  { label: "Kilomètres parcourus", value: "31 144 km" },
+  { label: "Trajet fétiche", value: "Nantes → Paris" },
 ];
 
 const STEPS = [
-  { title: "Demandez votre historique", text: "Une demande d’accès à vos données personnelles suffit." },
-  { title: "Déposez le fichier", text: "Il est lu par votre navigateur. Rien n’est téléversé." },
-  { title: "Découvrez votre wrapped", text: "Une année en particulier, ou tout votre historique." },
+  { title: "Demandez vos données", text: "Auprès de SNCF Connect." },
+  { title: "Déposez le fichier", text: "Lu sur place, jamais envoyé." },
+  { title: "Découvrez votre wrapped", text: "Par année ou depuis le début." },
 ];
 
 // Decorative loops (phones only): each enters from below the bottom edge and leaves past the right one,
@@ -60,12 +60,10 @@ function CardFan() {
         <b>
           2 438<span>€</span>
         </b>
-        <p>Dont 312 € en juillet.</p>
       </div>
       <div className="fan-card" style={{ "--c": "#B5B5FE", left: 60, top: 70, rotate: "-4deg" } as CSSProperties}>
         <small>Votre ville la plus visitée</small>
         <b className="is-word">Marseille</b>
-        <p>34 arrivées.</p>
       </div>
       <div className="fan-card" style={{ "--c": "#8DE8FD", left: 0, top: 200, rotate: "-1deg" } as CSSProperties}>
         <small>Distance parcourue</small>
@@ -81,7 +79,7 @@ function CardFan() {
 /** Desktop terminus visual: where the file goes, and the server it never reaches. */
 function DataFlow() {
   return (
-    <svg className="flow" viewBox="0 0 460 330" role="img" aria-label="Votre fichier est lu par votre navigateur, qui affiche votre récap. Il n’est jamais envoyé à un serveur.">
+    <svg className="flow" viewBox="0 0 460 330" role="img" aria-label="Votre fichier va à votre navigateur, puis à votre récap. Jamais à un serveur.">
       <path className="flow-line" d="M24 30 V 290" />
       <path className="flow-never" d="M24 160 H 330" />
       <circle cx="24" cy="30" r="9" />
@@ -89,13 +87,9 @@ function DataFlow() {
       <circle cx="24" cy="290" r="9" />
       <circle className="is-off" cx="350" cy="160" r="18" />
       <path className="flow-cross" d="M343 153 l14 14 M357 153 l-14 14" />
-      <text x="54" y="28">Votre fichier</text>
-      <text className="is-sub" x="54" y="50">L’export de SNCF Connect</text>
-      <text x="54" y="138">Votre navigateur</text>
-      <text className="is-sub" x="54" y="196">Lit et calcule tout,</text>
-      <text className="is-sub" x="54" y="216">sur place</text>
-      <text x="54" y="288">Votre récap</text>
-      <text className="is-sub" x="54" y="310">Affiché, jamais envoyé</text>
+      <text x="54" y="37">Votre fichier</text>
+      <text x="54" y="147">Votre navigateur</text>
+      <text x="54" y="297">Votre récap</text>
       <text className="is-off" x="350" y="208" textAnchor="middle">Un serveur</text>
       <text className="is-sub" x="350" y="228" textAnchor="middle">jamais</text>
     </svg>
@@ -144,7 +138,7 @@ export function Landing({
               Le palmarès de vos années de voyage
             </h1>
             <p className="pn-lead" data-item="">
-              Retracez l’historique de vos trajets et découvrez vos habitudes de voyage comme vous ne les avez jamais vues.
+              Tous vos trajets SNCF, racontés comme jamais.
             </p>
             <div data-item="">
               <button type="button" className="stops-btn" onClick={openImport} data-umami-event="start-import-hero">
@@ -152,7 +146,7 @@ export function Landing({
               </button>
             </div>
             <p className="pn-fine" data-item="">
-              Gratuit et sans compte. Vos données restent sur votre appareil.
+              Gratuit, sans compte.
             </p>
           </div>
           <div className="pn-vis is-desktop" data-item="">
@@ -163,10 +157,9 @@ export function Landing({
         <Panel index={1}>
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">01 — Aperçu</div>
-            <h2 className="pn-title" data-item="">À quoi ressemble votre wrapped</h2>
-            <p className="pn-lead is-after" data-item="">
-              <span className="is-desktop">Trois écrans de votre récap, ici </span>
-              <span className="is-mobile">Exemple </span>avec des trajets fictifs.
+            <h2 className="pn-title" data-item="">Vos voyages, en grand</h2>
+            <p className="pn-lead is-after is-note" data-item="">
+              Exemple fictif
             </p>
           </div>
           <div className="pn-vis" data-item="">
@@ -178,9 +171,6 @@ export function Landing({
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">02 — Vos réponses</div>
             <h2 className="pn-title" data-item="">Votre historique connaît déjà les réponses</h2>
-            <p className="pn-lead is-after" data-item="">
-              Votre wrapped les dévoile une par une.
-            </p>
           </div>
           <div className="pn-vis" data-item="">
             <div className="blurlist">
@@ -198,9 +188,6 @@ export function Landing({
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">03 — Mode d’emploi</div>
             <h2 className="pn-title" data-item="">En trois gestes</h2>
-            <p className="pn-lead is-desktop" data-item="">
-              Une demande à SNCF Connect, un fichier, et c’est parti.
-            </p>
             <div className="is-after" data-item="">
               <a className="stops-link" href={pathOf("data")} onClick={linkClick(openData)}>
                 Obtenir mes données
@@ -232,7 +219,7 @@ export function Landing({
             <div className="pn-eyebrow" data-item="">Terminus — Votre récap</div>
             <h2 className="pn-title" data-item="">Votre récap vous attend</h2>
             <p className="pn-lead" data-item="">
-              Rien ne quitte votre appareil : le fichier est lu par votre navigateur. Pas de serveur, pas de compte, pas de traçage.
+              Rien ne quitte votre appareil.
             </p>
             <div data-item="">
               <span className="stamp">100 % côté client</span>
@@ -246,7 +233,6 @@ export function Landing({
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
                 </button>
-                <span className="is-desktop">Déposez votre export, le récap s’affiche aussitôt.</span>
               </div>
             </div>
             <p className="pn-credits" data-item="">
