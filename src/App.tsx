@@ -13,8 +13,16 @@ import { ACCENTS, accentFor, buildWrappedView, plural } from './lib/wrapped'
 type View = Route | 'wrapped'
 type Imported = Extract<ImportResult, { ok: true }>
 
-const NO_TRIPS = "Aucun trajet effectué dans ce fichier : il ne contient que des départs à venir ou des réservations non payées."
-const errorMessage = (e: ParseError) => (e.code === 'no-valid-rows' ? NO_TRIPS : e.message)
+// What the import sheet says under "Ce fichier ne nous dit rien" (the parser's own messages, more technical, stay for ?debug).
+const NOT_THE_EXPORT = 'Réessaie, ou vérifie qu’il s’agit bien de l’export SNCF Connect.'
+const NO_TRIPS = 'Aucun trajet effectué là-dedans : que des départs à venir ou des réservations non payées.'
+const ERROR_MESSAGES: Record<ParseError['code'], string> = {
+  'empty-file': 'Il est vide. Réessaie avec ton export SNCF Connect.',
+  'file-too-large': 'Il dépasse 20 Mo, la taille maximale. Ton export SNCF Connect est bien plus léger.',
+  'section-not-found': 'On n’y trouve aucun trajet. Vérifie qu’il s’agit bien de l’export SNCF Connect.',
+  'missing-columns': 'Il manque des colonnes à la liste des trajets. Utilise l’export SNCF Connect tel quel, sans le retoucher.',
+  'no-valid-rows': NO_TRIPS,
+}
 
 /** `?debug` opens the calculation panel. Always false when prerendering (no `window` at build time). */
 export const isDebug = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug')
@@ -72,13 +80,13 @@ function Journey({ route }: { route: Route }) {
     try {
       result = await importSncfCsv(file)
     } catch {
-      if (id === request.current) setStatus({ status: 'error', message: "Impossible de lire ce fichier. Réessaie, ou vérifie qu’il s’agit bien de l’export SNCF Connect." })
+      if (id === request.current) setStatus({ status: 'error', message: NOT_THE_EXPORT })
       return
     }
     if (id !== request.current) return
     if (!result.ok || result.periods.length === 0) {
       setImported(null)
-      setStatus({ status: 'error', message: result.ok ? NO_TRIPS : errorMessage(result.error) })
+      setStatus({ status: 'error', message: result.ok ? NO_TRIPS : ERROR_MESSAGES[result.error.code] })
       return
     }
     const years = result.periods.filter((p) => p.period.kind === 'year').length
@@ -86,12 +94,15 @@ function Journey({ route }: { route: Route }) {
     const upcoming = result.dataset.upcoming.length
     setImported(result)
     setPeriodIndex(0)
+    const onlyYear = result.periods.find((p) => p.period.kind === 'year')?.period
     setStatus({
       status: 'loaded',
       fileName: file.name,
       summary:
-        `${trips} ${plural(trips, 'trajet', 'trajets')} · ${years} ${plural(years, 'année détectée', 'années détectées')}` +
-        (upcoming ? ` · ${upcoming} ${plural(upcoming, 'départ à venir ignoré', 'départs à venir ignorés')}` : ''),
+        (years > 1
+          ? `${trips} ${plural(trips, 'trajet', 'trajets')} sur ${years} ans. Joli.`
+          : `${trips} ${plural(trips, 'trajet', 'trajets')}${onlyYear?.kind === 'year' ? ` en ${onlyYear.year}` : ''}.`) +
+        (upcoming ? ` ${upcoming} ${plural(upcoming, 'départ à venir', 'départs à venir')} de côté.` : ''),
     })
   }
 
@@ -102,16 +113,13 @@ function Journey({ route }: { route: Route }) {
   const wrappedView = useMemo(() => (imported && period ? buildWrappedView(computeWrappedStats(imported.dataset, period)) : null), [imported, period])
 
   const periods: ImportPeriod[] = (imported?.periods ?? []).map((p, i) => {
-    const on = i === periodIndex
     const years = imported!.periods.flatMap((o) => (o.period.kind === 'year' ? [o.period.year] : []))
     return {
       label: p.period.kind === 'year' ? String(p.period.year) : 'Toutes les années',
       sub:
         (p.period.kind === 'year' ? '' : `${Math.min(...years)} → ${Math.max(...years)} · `) + `${p.tripCount} ${plural(p.tripCount, 'trajet', 'trajets')}`,
       ac: accentFor(p.period, i),
-      mark: on ? '●' : '',
-      bd: on ? '#F1F4F7' : 'rgba(241,244,247,.18)',
-      bg: on ? '#262E40' : 'transparent',
+      on: i === periodIndex,
       pick: () => setPeriodIndex(i),
     }
   })
@@ -164,7 +172,7 @@ function Journey({ route }: { route: Route }) {
       {view === 'wrapped' && wrappedView && (
         // Keyed by period: switching period from inside the wrapped remounts the whole scrollytelling
         // journey (fresh scroll position, reveal animations, map player) instead of patching it in place.
-        <Wrapped key={periodIndex} view={wrappedView} onBack={() => history.back()} periods={periods} />
+        <Wrapped key={periodIndex} view={wrappedView} accent={periodAccent} onBack={() => history.back()} periods={periods} />
       )}
     </div>
   )

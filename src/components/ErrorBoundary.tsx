@@ -1,9 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { css } from '../lib/css'
+import { TrainSticker } from './Stickers'
 
 /**
- * Safety net: an unexpected file must never leave a blank page. We show a message
- * and a way back home (which remounts the whole journey, so it clears the imported file from memory).
+ * Safety net: an unexpected file must never leave a blank page. "Incident voyageur": the train has left
+ * the rails, with a way back home (which remounts the whole journey, so it clears the imported file from memory).
  */
 export class ErrorBoundary extends Component<{ children: ReactNode; onReset: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -20,26 +20,29 @@ export class ErrorBoundary extends Component<{ children: ReactNode; onReset: () 
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <div style={css(`min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #0E1219;`)}>
-        <div style={css(`max-width: 460px; background: #1B2130; border-radius: 28px; padding: clamp(20px, 4vw, 32px); display: flex; flex-direction: column; gap: 14px;`)}>
-          <h1 style={css(`margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em;`)}>Oups, ce fichier a fait dérailler le récap.</h1>
-          <p style={css(`margin: 0; font-size: 15px; line-height: 1.5; color: #AEB7C6;`)}>
-            Une erreur inattendue est survenue en construisant votre récap. Rien n'a été envoyé ni conservé. Vous pouvez réessayer avec le même fichier ou un autre.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              this.setState({ failed: false })
-              this.props.onReset()
-            }}
-            style={css(
-              `align-self: flex-start; font-family: 'Schibsted Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #0E1219; background: var(--ac, #8DE8FD); border: none; border-radius: 999px; padding: 13px 24px; cursor: pointer;`,
-            )}
-          >
-            Retour à l'accueil
-          </button>
+      <main className="crash">
+        <div className="crash-art" aria-hidden="true">
+          {/* The track ends; the train's dashed path leaves it. */}
+          <svg viewBox="0 0 300 200">
+            <path d="M-600 160 H110" stroke="#F1F4F7" strokeOpacity=".34" strokeWidth="2" />
+            <path d="M-600 154 H110" stroke="#F1F4F7" strokeOpacity=".2" strokeWidth="10" strokeDasharray="2 12" />
+            <path d="M128 162 Q 150 170 165 192" fill="none" stroke="#E39BFD" strokeWidth="2.4" strokeDasharray="3 6" strokeLinecap="round" />
+          </svg>
+          <TrainSticker className="wst" width={120} />
         </div>
-      </div>
+        <div className="crash-eyebrow">Incident voyageur</div>
+        <h1>Oups, ton fichier a fait dérailler le récap</h1>
+        <p>Ça vient de nous, pas de toi. Recharge la page ou réessaie avec ton export SNCF Connect.</p>
+        <button
+          type="button"
+          onClick={() => {
+            this.setState({ failed: false })
+            this.props.onReset()
+          }}
+        >
+          Revenir à l’accueil
+        </button>
+      </main>
     )
   }
 }
