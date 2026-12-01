@@ -236,38 +236,6 @@ export function Recap({ view, meta, index }: { view: WrappedView; meta: SectionM
         <p className="w-lead" data-item="">
           {view.recap.lead}
         </p>
-        <div className="w-share is-after">
-          {/* Not a staggered item: it appears last, when the line reaches it (useStops). */}
-          <div className="pn-endcta" data-endcta="">
-            <div className="pn-endcta-inner w-share-row" data-endcta-inner="">
-              <span className="w-dl-wrap">
-                <button type="button" className="w-dl" onClick={() => void handleDownload()} disabled={downloading} data-umami-event="recap-download">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
-                  </svg>
-                  Télécharger
-                </button>
-                {/* Centred under the button, out of the flow so the terminus line still meets the button's middle. */}
-                <span className="w-status" aria-live="polite">
-                  {status}
-                </span>
-              </span>
-              <button
-                type="button"
-                className="w-icon"
-                onClick={() => void handleShare()}
-                disabled={sharing}
-                title="Partager"
-                aria-label="Partager"
-                data-umami-event="recap-share"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
       <div className="pn-vis" data-item="">
         <div className="w-slot" ref={slotRef}>
@@ -346,6 +314,38 @@ export function Recap({ view, meta, index }: { view: WrappedView; meta: SectionM
               </div>
             </div>
           )}
+        </div>
+        <div className="w-share is-after">
+          {/* Not a staggered item: it appears last, when the line reaches it (useStops). */}
+          <div className="pn-endcta" data-endcta="">
+            <div className="pn-endcta-inner w-share-row" data-endcta-inner="">
+              <span className="w-dl-wrap">
+                <button type="button" className="w-dl" onClick={() => void handleDownload()} disabled={downloading} data-umami-event="recap-download">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
+                  </svg>
+                  Télécharger
+                </button>
+                {/* Centred under the button, out of the flow so the terminus line still meets the button's middle. */}
+                <span className="w-status" aria-live="polite">
+                  {status}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="w-icon"
+                onClick={() => void handleShare()}
+                disabled={sharing}
+                title="Partager"
+                aria-label="Partager"
+                data-umami-event="recap-share"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </WStop>
