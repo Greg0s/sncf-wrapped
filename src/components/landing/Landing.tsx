@@ -2,8 +2,9 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { linkClick, pathOf } from "../../lib/routes";
 import { Logo } from "../Logo";
 import { LandingDemo } from "./LandingDemo";
-import { CoffeeSticker, SuitcaseSticker, TicketSticker } from "./Stickers";
+import { CoffeeSticker, SuitcaseSticker, TicketSticker } from "../Stickers";
 import { STOPS } from "./stops";
+import { StopsLine } from "./StopsLine";
 import { useStops } from "./useStops";
 
 /*
@@ -98,14 +99,6 @@ function DataFlow() {
   );
 }
 
-function ArrowDown() {
-  return (
-    <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5v14M6 13l6 6 6-6" />
-    </svg>
-  );
-}
-
 export function Landing({
   openData,
   openImport,
@@ -119,7 +112,7 @@ export function Landing({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [settled, setSettled] = useState(0);
-  useStops(root, { onSettle: setSettled, paused: Boolean(modal) });
+  useStops(root, { stops: STOPS, onSettle: setSettled, paused: Boolean(modal) });
 
   return (
     <div className="stops" ref={root}>
@@ -130,7 +123,22 @@ export function Landing({
       </div>
 
       <div className="stops-stage">
-        <Panel index={0} loop={LOOP_A} sticker={<TicketSticker />}>
+        <Panel
+          index={0}
+          loop={LOOP_A}
+          sticker={
+            <TicketSticker
+              className="sticker sticker-ticket"
+              width={188}
+              data={{ "data-item": "" }}
+              kind="ALLER SIMPLE"
+              title="TON RÉCAP"
+              sub="Voiture 12 · Place 47"
+              countLabel="VOIE"
+              count="B"
+            />
+          }
+        >
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">
               <Logo size={22} intro />
@@ -169,7 +177,7 @@ export function Landing({
           </div>
         </Panel>
 
-        <Panel index={2} loop={LOOP_B} sticker={<SuitcaseSticker />}>
+        <Panel index={2} loop={LOOP_B} sticker={<SuitcaseSticker className="sticker sticker-suitcase" width={118} data={{ "data-item": "" }} />}>
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">02 — Tes réponses</div>
             <h2 className="pn-title" data-item="">Ton historique en sait long sur toi</h2>
@@ -186,7 +194,7 @@ export function Landing({
           </div>
         </Panel>
 
-        <Panel index={3} loop={LOOP_A} sticker={<CoffeeSticker />}>
+        <Panel index={3} loop={LOOP_A} sticker={<CoffeeSticker className="sticker sticker-coffee" width={82} data={{ "data-item": "" }} />}>
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">03 — Mode d’emploi</div>
             <h2 className="pn-title" data-item="">Trois étapes, zéro prise de tête</h2>
@@ -253,45 +261,7 @@ export function Landing({
           </div>
         </Panel>
 
-        <svg className="stops-rings" aria-hidden="true">
-          {STOPS.map((s) => (
-            <circle key={s.name} data-ring="" r="0" stroke={s.accent} />
-          ))}
-        </svg>
-        <div className="stops-rail-done" data-rail-done="" />
-        <div className="stops-rail-todo" data-rail-todo="" />
-        <svg className="stops-endline" data-endline="" aria-hidden="true">
-          <path />
-        </svg>
-        {STOPS.map((s) => (
-          <span key={s.name} className="stops-dot" data-dot="" />
-        ))}
-        <div className="stops-names" aria-hidden="true">
-          {STOPS.map((s) => (
-            <span key={s.name} data-name="">
-              {s.name}
-            </span>
-          ))}
-        </div>
-        <button type="button" className="stops-display" data-display="">
-          <span className="stops-display-ring" />
-          <span className="stops-display-rows">
-            <span className="stops-display-row" data-display-row="">
-              <span>
-                <small>Prochain arrêt</small>
-                <b>{STOPS[1].name}</b>
-              </span>
-              <ArrowDown />
-            </span>
-            <span className="stops-display-row" data-display-row="">
-              <span>
-                <small />
-                <b />
-              </span>
-              <ArrowDown />
-            </span>
-          </span>
-        </button>
+        <StopsLine stops={STOPS} />
       </div>
       {modal}
     </div>

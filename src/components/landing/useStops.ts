@@ -1,8 +1,8 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { DIM, INK, REST_TINT, STOPS, arrival, clamp, easeInOutCubic, itemProgress, mixHex, panelFrame, smoothstep, stationY } from './stops'
+import { DIM, INK, REST_TINT, arrival, clamp, easeInOutCubic, itemProgress, mixHex, panelFrame, popProgress, smoothstep, stationY, type Stop } from './stops'
 
 /*
- * Drives the landing's stops (see stops.ts). The page doesn't scroll: an invisible track of N full-screen,
+ * Drives a page of stops (see stops.ts): the landing, and the wrapped itself. The page doesn't scroll: an invisible track of N full-screen,
  * scroll-snapped blocks sits under a pinned stage, and every frame the stage is redrawn from the track's
  * scroll position. Touch scrolling is native (mandatory snap, one stop per swipe). A mouse wheel, a trackpad
  * swipe, the keyboard and the "next stop" display go through `glide`, which moves exactly one stop over a
@@ -12,7 +12,6 @@ import { DIM, INK, REST_TINT, STOPS, arrival, clamp, easeInOutCubic, itemProgres
  * never sets a `style` on the elements touched here (see docs/learnings.md: it wouldn't restore it).
  */
 
-const N = STOPS.length
 const DESKTOP_MIN_WIDTH = 761 // keep in sync with the 760px breakpoint in landing.css
 const GLIDE_MS = 1150
 const SETTLE_MS = 120
@@ -43,26 +42,47 @@ const all = <T extends Element>(root: ParentNode, selector: string) => [...root.
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
 
+export interface StopsControls {
+  /** Glides to stop `k` (the slow, one-stop-at-a-time ease; a longer way is covered at the same pace). */
+  goTo: (k: number) => void
+}
+
+/**
+ * `stops` gives the names and pastels of the stops, in the order of the `[data-panel]` sections. Their
+ * count is read when the page mounts: a page with other stops is a new page (remount it).
+ * `onSettle(k)` runs when the visitor comes to rest on stop k. `paused` hands the wheel and the keyboard
+ * back to the page (a dialog is open).
+ */
 export function useStops(
   rootRef: RefObject<HTMLElement | null>,
-  { onSettle, paused }: { onSettle: (stop: number) => void; paused: boolean },
-) {
+  { stops, onSettle, paused }: { stops: readonly Stop[]; onSettle: (stop: number) => void; paused: boolean },
+): RefObject<StopsControls> {
   const settleRef = useRef(onSettle)
   const pausedRef = useRef(paused)
+  const stopsRef = useRef(stops)
+  const controls = useRef<StopsControls>({ goTo: () => {} })
   useEffect(() => {
     settleRef.current = onSettle
     pausedRef.current = paused
+    stopsRef.current = stops
   })
+  const count = stops.length
 
   useEffect(() => {
     const root = rootRef.current
     const track = root?.querySelector<HTMLElement>('[data-stops-track]')
     if (!root || !track) return
+    const N = count
+    const stopAt = (i: number) => stopsRef.current[clamp(i, 0, N - 1)]
 
     const panels = all<HTMLElement>(root, '[data-panel]')
     const tints = panels.map((p) => p.querySelector<HTMLElement>('[data-tint]')!)
     const shades = panels.map((p) => p.querySelector<HTMLElement>('[data-shade]')!)
     const items = panels.map((p) => all<HTMLElement>(p, '[data-item]'))
+    // Stickers: they pop out of the headline, from the offset (px) given by data-fx / data-fy.
+    const pops = panels.map((p) =>
+      all<HTMLElement>(p, '[data-pop]').map((el) => ({ el, fx: Number(el.dataset.fx) || 0, fy: Number(el.dataset.fy) || 0 })),
+    )
     const loops = panels.map((p) => {
       const path = p.querySelector<SVGPathElement>('[data-loop] path')
       if (!path) return null
@@ -103,7 +123,7 @@ export function useStops(
     }
 
     function label(next: number) {
-      return { small: next === N - 1 ? 'Terminus' : 'Prochain arrêt', name: STOPS[Math.min(next, N - 1)].name }
+      return { small: next === N - 1 ? 'Terminus' : 'Prochain arrêt', name: stopAt(next).name }
     }
     function fillRow(row: HTMLElement, next: number) {
       const l = label(next)
@@ -126,10 +146,11 @@ export function useStops(
         const fill = t <= 0 ? 1 : on
         const y = stationY(t, top, bottom, gap)
         dot.style.transform = `translate(${x}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${(1 + on * 0.6).toFixed(3)})`
-        dot.style.background = mixHex(INK, STOPS[i].accent, fill)
-        dot.style.borderColor = mixHex(DIM, STOPS[i].accent, fill)
+        const accent = stopAt(i).accent
+        dot.style.background = mixHex(INK, accent, fill)
+        dot.style.borderColor = mixHex(DIM, accent, fill)
         dot.style.opacity = String(t < 0 ? 1 - 0.45 * smoothstep(0, 1, -t) : 1)
-        dot.style.boxShadow = `0 0 0 ${(5 * on).toFixed(1)}px ${STOPS[i].accent}38`
+        dot.style.boxShadow = `0 0 0 ${(5 * on).toFixed(1)}px ${accent}38`
         const name = names[i]
         if (name) {
           name.style.top = `${y.toFixed(1)}px`
@@ -144,9 +165,9 @@ export function useStops(
         rowsFor = j
         fillRow(rows[0], j + 1)
         fillRow(rows[1], j + 2)
-        display.setAttribute('aria-label', `Arrêt suivant : ${STOPS[Math.min(j + 1, N - 1)].name}`)
+        display.setAttribute('aria-label', `Arrêt suivant : ${stopAt(j + 1).name}`)
       }
-      display.style.background = mixHex(STOPS[Math.min(j + 1, N - 1)].accent, STOPS[Math.min(j + 2, N - 1)].accent, smoothstep(0.25, 0.75, f))
+      display.style.background = mixHex(stopAt(j + 1).accent, stopAt(j + 2).accent, smoothstep(0.25, 0.75, f))
       if (reduced) {
         rows[0].style.transform = rows[1].style.transform = 'none'
         rows[0].style.opacity = f < 0.5 ? '1' : '0'
@@ -189,6 +210,10 @@ export function useStops(
             it.style.opacity = '1'
             it.style.transform = 'none'
           })
+          pops[i].forEach(({ el: it }) => {
+            it.style.opacity = '1'
+            it.style.transform = 'none'
+          })
           if (loops[i]) loops[i]!.path.style.strokeDashoffset = '0'
           return
         }
@@ -214,6 +239,12 @@ export function useStops(
           const q = itemProgress(fr.open, n)
           it.style.opacity = q.toFixed(3)
           it.style.transform = q >= 1 ? 'none' : `translateY(${((1 - q) * 18).toFixed(1)}px)`
+        })
+        pops[i].forEach(({ el: it, fx, fy }, n) => {
+          const { t, scale } = popProgress(fr.open, n)
+          const back = 1 - t
+          it.style.opacity = Math.min(1, t * 4).toFixed(3)
+          it.style.transform = t >= 1 ? 'none' : `translate(${(fx * back).toFixed(1)}px, ${(fy * back).toFixed(1)}px) scale(${scale.toFixed(3)})`
         })
         const loop = loops[i]
         if (loop) loop.path.style.strokeDashoffset = (loop.length * (1 - smoothstep(0.4, 1, fr.open))).toFixed(1)
@@ -257,7 +288,7 @@ export function useStops(
       if (Math.abs(target - from) < 1) return
       stopGlide()
       const start = performance.now()
-      const duration = reduced ? 1 : GLIDE_MS
+      const duration = reduced ? 1 : GLIDE_MS * Math.sqrt(Math.max(1, Math.abs(target - from) / L.H))
       gliding = true
       track!.style.scrollSnapType = 'none' // the snap would fight the scripted scroll
       const step = (now: number) => {
@@ -305,6 +336,7 @@ export function useStops(
       if (!gliding) glide(current() + dir)
     }
     const onDisplay = () => glide(current() + 1)
+    controls.current.goTo = (k: number) => glide(k)
 
     function measure() {
       const k = current()
@@ -347,5 +379,7 @@ export function useStops(
       display.removeEventListener('click', onDisplay)
       motion.removeEventListener('change', onMotion)
     }
-  }, [rootRef])
+  }, [rootRef, count])
+
+  return controls
 }
