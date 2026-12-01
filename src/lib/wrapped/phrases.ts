@@ -18,14 +18,20 @@ export function earthPhrase(laps: number): string {
   return `${laps.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} tours de la Terre`
 }
 
-/** "Environ 7 % du tour de la Terre, en 47 trajets. Votre plus long trajet : Paris — Marseille (664 km), un vendredi soir." */
-export function kmNote(laps: number, tripCount: number, longest: DistanceHighlight | null): string {
-  const sentences = [`${earthPhrase(laps)}, en ${fmtNum(tripCount)} ${plural(tripCount, 'trajet', 'trajets')}.`]
-  if (longest) {
-    const what = longest.from === longest.to ? `trajet à ${longest.from}` : `${longest.roundTrip ? 'aller-retour ' : ''}${longest.from} — ${longest.to}`
-    sentences.push(`Votre plus long trajet : ${what} (${fmtNum(longest.km)} km), ${whenPhrase(longest)}.`)
-  }
-  return sentences.join(' ')
+/** Kilometres headline: "Un tiers du tour de la Terre. Assis." */
+export function kmHeadline(laps: number): string {
+  return `${cap(earthPhrase(laps).replace(/^Environ /, ''))}. Assis.`
+}
+
+/** "Lyon → Nantes", or "Lyon ↔ Nantes (aller-retour)", or "un trajet dans Lyon" for a same-city trip. */
+function tripName(t: Pick<TripHighlight, 'from' | 'to' | 'roundTrip'>): string {
+  if (t.from === t.to) return `un trajet dans ${t.from}`
+  return t.roundTrip ? `un aller-retour ${t.from} ↔ ${t.to}` : `${t.from} → ${t.to}`
+}
+
+/** "Ton plus long trajet : Lyon → Nantes, 619 km. Un lundi après-midi, en plus." */
+export function longestPhrase(longest: DistanceHighlight): string {
+  return `Ton plus long trajet : ${tripName(longest)}, ${fmtNum(longest.km)} km. ${cap(whenPhrase(longest))}, en plus.`
 }
 
 const DAY_PART: Record<NonNullable<TripHighlight['partOfDay']>, string> = {
@@ -46,26 +52,18 @@ export function yearSpan(s: WrappedStats): number {
   return s.years.length ? s.years[s.years.length - 1] - s.years[0] + 1 : 1
 }
 
-/** "Soit 31 € par trajet et 203 € par mois. Votre billet le plus cher : 119 € pour un Lyon — Nantes un vendredi soir." */
-export function eurNote(s: WrappedStats): string {
-  const { spend } = s
-  const sentences: string[] = []
-  if (spend.avgPerTripEur !== null) {
-    const avg = fmtEur(spend.avgPerTripEur)
-    if (s.period.kind === 'all') {
-      sentences.push(`Soit ${avg} par trajet sur ${yearSpan(s)} ${plural(yearSpan(s), 'an', 'ans')}.`)
-    } else if (spend.perMonthEur !== null && spend.monthsSpan > 1) {
-      sentences.push(`Soit ${avg} par trajet et ${fmtEur(spend.perMonthEur)} par mois.`)
-    } else {
-      sentences.push(`Soit ${avg} par trajet.`)
-    }
-  }
-  const t = spend.priciest
-  if (t) {
-    const what = t.from === t.to ? `trajet à ${t.from}` : `${t.roundTrip ? 'aller-retour ' : ''}${t.from} — ${t.to}`
-    sentences.push(`Votre billet le plus cher : ${fmtEur(t.priceEur)} pour un ${what} ${whenPhrase(t)}.`)
-  }
-  return sentences.join(' ')
+/** Budget headline: "Soit 50 € le trajet." ("…, sur 4 ans." over several years). */
+export function eurHeadline(s: WrappedStats): string {
+  const avg = s.spend.avgPerTripEur ?? 0
+  const span = yearSpan(s)
+  return s.period.kind === 'all' && span > 1 ? `Soit ${fmtEur(avg)} le trajet, sur ${span} ans.` : `Soit ${fmtEur(avg)} le trajet.`
+}
+
+/** "Ton billet le plus cher : 81 € pour un Lyon → Nantes. Aïe." (the "Aïe" only when it hurts). */
+export function priciestPhrase(t: TripHighlight, only = false): string {
+  const what = tripName(t)
+  const lead = only ? 'Un seul billet' : 'Ton billet le plus cher'
+  return `${lead} : ${fmtEur(t.priceEur)} pour ${what.startsWith('un ') ? what : `un ${what}`}.${t.priceEur >= 50 ? ' Aïe.' : ''}`
 }
 
 /** Month "Juillet"; with the year ("Juin 2026") when the period spans several years. */
@@ -81,11 +79,32 @@ export function dayMonthLabel(date: string, withYear: boolean): string {
   return withYear ? `${day} ${name} ${date.slice(0, 4)}` : `${day} ${name}`
 }
 
-export function anticipationNote(a: Anticipation, s: WrappedStats): string {
+/** Timing headline, from the average number of days between purchase and departure. */
+export function anticipationHeadline(a: Anticipation): string {
   const days = Math.round(a.averageDays)
-  const who = s.period.kind === 'all' ? `Sur ${yearSpan(s)} ${plural(yearSpan(s), 'an', 'ans')}, vous réservez` : 'Vous réservez'
-  const lead = `${who} en moyenne ${days} ${plural(days, 'jour', 'jours')} avant le départ.`
-  if (a.sameDayCount === 0) return `${lead} Votre achat le plus tardif : ${a.minDays} ${plural(a.minDays, 'jour', 'jours')} avant le départ.`
-  if (a.sameDayCount / a.tripsConsidered >= 0.5) return `${lead} Plus d'un billet sur deux est acheté le jour même.`
-  return `${lead} Et ${a.sameDayCount} fois, vous avez acheté votre billet le jour même.`
+  if (days <= 2) return 'Toujours à la dernière minute.'
+  if (days <= 20) return 'Ni trop tôt, ni trop tard.'
+  if (days <= 45) return 'Organisé, mais pas trop.'
+  return 'Tu prévois tout. Vraiment tout.'
+}
+
+export function anticipationNote(a: Anticipation): string {
+  const lead = "C’est ton délai moyen entre l’achat et le départ."
+  if (a.sameDayCount === 0) return `${lead} Au plus tard, ${a.minDays} ${plural(a.minDays, 'jour', 'jours')} avant.`
+  if (a.sameDayCount / a.tripsConsidered >= 0.5) return `${lead} Et plus d’un billet sur deux acheté le jour même. Le frisson.`
+  if (a.sameDayCount === 1) return `${lead} Et une fois, le jour même. Ça arrive aux meilleurs.`
+  return `${lead} Et ${a.sameDayCount} fois, le jour même. On ne juge pas.`
+}
+
+const SEASONS = [
+  'L’hiver ne t’arrête pas.',
+  'Le printemps te donne des fourmis dans les jambes.',
+  'L’été, tu ne tiens pas en place.',
+  'La rentrée, très peu pour toi.',
+]
+
+/** "Le printemps te donne des fourmis dans les jambes.", for a month "2026-03". */
+export function seasonPhrase(month: string): string {
+  const m = Number(month.slice(5, 7))
+  return SEASONS[Math.floor((m % 12) / 3)]
 }

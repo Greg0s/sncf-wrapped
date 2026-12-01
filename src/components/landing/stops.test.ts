@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STOPS, arrival, itemProgress, mixHex, panelFrame, stationY } from './stops'
+import { STOPS, arrival, itemProgress, mixHex, panelFrame, popProgress, stationY } from './stops'
 
 const N = STOPS.length
 
@@ -66,5 +66,21 @@ describe('mixHex', () => {
     expect(mixHex('#000000', '#FFFFFF', 0)).toBe('rgb(0, 0, 0)')
     expect(mixHex('#000000', '#FFFFFF', 1)).toBe('rgb(255, 255, 255)')
     expect(mixHex('#000000', '#FFFFFF', 0.5)).toBe('rgb(128, 128, 128)')
+  })
+})
+
+describe('popProgress', () => {
+  it('starts small at the headline and lands at full size', () => {
+    const start = popProgress(0.5, 0)
+    expect(start.t).toBe(0)
+    expect(start.scale).toBeCloseTo(0.2)
+    const end = popProgress(1, 2)
+    expect(end.t).toBe(1)
+    expect(end.scale).toBeCloseTo(1)
+  })
+  it('overshoots a little on the way', () => {
+    const peak = Math.max(...Array.from({ length: 101 }, (_, i) => popProgress(i / 100, 0).scale))
+    expect(peak).toBeGreaterThan(1.02)
+    expect(peak).toBeLessThan(1.15)
   })
 })

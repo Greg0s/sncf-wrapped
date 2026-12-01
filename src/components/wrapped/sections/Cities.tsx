@@ -1,64 +1,48 @@
-import { Fragment } from 'react'
-import { css } from '../../../lib/css'
-import { ScrollLine } from '../ScrollLine'
-import { SCREEN_LINES } from '../scrollLinePath'
-import type { CityRow } from '../../../lib/wrapped'
+import type { SectionMeta, WrappedView } from '../../../lib/wrapped'
+import { PinSticker, PostcardSticker, SparkSticker } from '../../Stickers'
+import { Collage, WStop, placed } from '../parts'
 
-export function Cities({ cities, heading, index, label }: { cities: CityRow[]; heading: string; index: number; label?: string | null }) {
+/**
+ * Destinations: the most visited cities, as a ranking. With a single destination there's nothing to
+ * rank: its postcard becomes the visual instead (and no sticker sits in the corner).
+ */
+export function Cities({ copy, meta, index }: { copy: WrappedView['cities']; meta: SectionMeta; index: number }) {
   return (
-    <section
-      data-sec={index}
-      data-sec-id="cities"
-      style={css(
-        `min-height: 100dvh; scroll-snap-align: start; background: #0E1219; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 1.4vh, 14px); padding: clamp(46px, 7vh, 90px) clamp(14px, 4vw, 60px) clamp(16px, 3vh, 50px); position: relative; overflow: hidden; isolation: isolate;`,
-      )}
-    >
-      <ScrollLine spec={SCREEN_LINES.cities} />
-      <div data-anim="up" style={css(`font-size: 14px; font-weight: 600; color: #8A93A6; padding-left: 6px;`)}>
-        {label}
-      </div>
-      <h2
-        data-anim="up"
-        data-delay="80"
-        style={css(
-          `margin: 0 0 4px; padding-left: 6px; font-size: clamp(23px, 3.8vw, 38px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; max-width: 20ch;`,
+    <WStop index={index} accent={meta.accent!}>
+      <div className="pn-txt">
+        <div className="pn-eyebrow" data-item="">
+          {meta.label}
+        </div>
+        {!copy.single && (
+          <Collage>
+            <PostcardSticker city={copy.top} {...placed({ main: true, w: 120, right: -26, top: -74, rot: 8, fx: -80, fy: 55 })} />
+            <PinSticker {...placed({ w: 40, right: 26, top: 96, rot: 12, fx: -60, fy: -10 })} />
+            <SparkSticker {...placed({ w: 32, left: -70, top: 56, rot: 0, fx: 40, fy: 10 })} />
+          </Collage>
         )}
-      >
-        {heading}
-      </h2>
-      <div
-        data-anim="up"
-        data-delay="140"
-        style={css(`background: #1B2130; border-radius: 28px; padding: clamp(4px, 1vh, 12px) clamp(16px, 3vw, 28px); max-width: 880px; width: 100%;`)}
-      >
-        {cities.map((v, i) => (
-          <Fragment key={i}>
-            <div style={css(`padding: clamp(6px, 1.1vh, 12px) 0; display: flex; align-items: baseline; gap: clamp(10px, 2.4vw, 20px);`)}>
-              <span style={css(`font-size: 13px; color: #6C768A; flex: 0 0 auto; font-weight: 600;`)}>{v.rank}</span>
-              <div style={css(`flex: 1 1 auto; min-width: 0;`)}>
-                <div style={css(`display: flex; align-items: baseline; gap: 10px; justify-content: space-between; flex-wrap: wrap;`)}>
-                  <span
-                    style={css(
-                      `font-size: clamp(19px, 3.4vw, 32px); font-weight: 700; letter-spacing: -.035em; min-width: 0; overflow-wrap: anywhere;`,
-                    )}
-                  >
-                    {v.name}
-                  </span>
-                  <span style={css(`font-size: 13px; color: #8A93A6; flex: 0 0 auto;`)}>{v.count}</span>
-                </div>
-                <div style={css(`height: 5px; background: rgba(241,244,247,.12); border-radius: 999px; margin-top: 7px;`)}>
-                  <div
-                    data-bar={v.pct}
-                    style={css(
-                      `height: 5px; background: #8DE8FD; border-radius: 999px; width: 0%; transition: width .9s cubic-bezier(.16,.84,.26,1); background: var(--ac);`,
-                    )}
-                  />
-                </div>
-              </div>
-            </div>
-          </Fragment>
-        ))}
+        <h2 className="w-h2 is-big" data-item="">
+          {copy.headline}
+        </h2>
+        <p className="w-lead" data-item="">
+          {copy.lead}
+        </p>
       </div>
-    </section>
+      <div className="pn-vis" data-item="">
+        {copy.single ? (
+          <PostcardSticker city={copy.top} className="w-postcard" width={250} data={{ 'data-pop': '', 'data-fx': -40, 'data-fy': -60 }} />
+        ) : (
+          <ol className="w-rank">
+            {copy.rows.map((v) => (
+              <li key={v.rank}>
+                <span>{v.rank}</span>
+                <b>{v.name}</b>
+                <span>{v.count}</span>
+                <i data-bar={v.pct} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </WStop>
   )
 }

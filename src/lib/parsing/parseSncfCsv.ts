@@ -115,7 +115,7 @@ export function parseSncfCsv(text: string, options: ParseOptions = {}): ParseRes
       ok: false,
       error: {
         code: 'section-not-found',
-        message: `Aucune section de trajets reconnue (colonnes attendues : ${expected.join(', ')}). Est-ce bien l'export de vos données personnelles SNCF Connect ?`,
+        message: `Aucune section de trajets reconnue (colonnes attendues : ${expected.join(', ')}). Est-ce bien l’export de tes données SNCF Connect ?`,
       },
     }
   }

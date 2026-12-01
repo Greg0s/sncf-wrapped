@@ -1,7 +1,10 @@
-import { useRef } from 'react'
-import { css } from '../../lib/css'
+import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { SectionMeta, WrappedView } from '../../lib/wrapped'
 import type { ImportPeriod } from '../landing/ImportModal'
+import { StopsLine } from '../landing/StopsLine'
+import { useStops } from '../landing/useStops'
+import { PeriodSheet } from './PeriodSheet'
+import { playPanel, resetPanel } from './reveal'
 import { Anticipation } from './sections/Anticipation'
 import { Budget } from './sections/Budget'
 import { Cities } from './sections/Cities'
@@ -10,85 +13,103 @@ import { Recap } from './sections/Recap'
 import { Routes } from './sections/Routes'
 import { RoutesMap, type MapHandle } from './sections/RoutesMap'
 import { Teaser } from './sections/Teaser'
-import { useStoryTapNavigation, useWrappedScroll } from './useReveal'
+
+// Beat before the map starts drawing, so it doesn't fire the instant the visitor lands on it.
+const MAP_PLAY_DELAY_MS = 400
 
 /**
- * Wrapped: the mockup's screens, in vertical scroll-snap, fed by the display model.
- * Screens with no data are absent from `view.sections`; the progress bar follows their actual count.
- * Its ARIA value is kept in sync with the active screen by useWrappedScroll, not by React.
+ * Wrapped: the screens are stops along a train line, like the landing (useStops, landing.css), with the
+ * period's accent on the travelled line. Screens with no data are absent from `view.sections`. When the
+ * visitor comes to rest on a stop, its numbers and bars play (reveal.ts) and the others reset; the map
+ * plays only on its own stop.
  */
-export function Wrapped({ view, onBack, periods }: { view: WrappedView; onBack: () => void; periods: ImportPeriod[] }) {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const scrollerRef = useRef<HTMLDivElement>(null)
+export function Wrapped({ view, accent, onBack, periods }: { view: WrappedView; accent: string; onBack: () => void; periods: ImportPeriod[] }) {
+  const root = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapHandle>(null)
-  const activeIndexRef = useRef(0)
+  const mapTimer = useRef(0)
+  const [settled, setSettled] = useState(0)
+  const [picker, setPicker] = useState(false)
+  const stops = useMemo(() => view.sections.map((s) => ({ name: s.name, accent: s.accent ?? accent })), [view.sections, accent])
+  const last = stops.length - 1
 
-  useWrappedScroll(rootRef, (event) => mapRef.current?.[event](), activeIndexRef)
-  useStoryTapNavigation(scrollerRef, activeIndexRef)
-  const replay = () => scrollerRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+  const onSettle = (k: number) => {
+    setSettled(k)
+    root.current?.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel, i) => (i === k ? playPanel(panel) : resetPanel(panel)))
+    clearTimeout(mapTimer.current)
+    if (view.sections[k]?.id === 'map') mapTimer.current = window.setTimeout(() => mapRef.current?.play(), MAP_PLAY_DELAY_MS)
+    else mapRef.current?.stop()
+  }
+  const controls = useStops(root, { stops, onSettle, paused: picker })
+  const closePicker = useCallback(() => setPicker(false), [])
 
   const section = (s: SectionMeta, i: number) => {
     switch (s.id) {
       case 'teaser':
-        return <Teaser key={s.id} d={view.d} index={i} />
+        return <Teaser key={s.id} copy={view.teaser} accent={accent} index={i} />
       case 'km':
-        return <Kilometers key={s.id} d={view.d} star={view.star} index={i} label={s.label} />
+        return <Kilometers key={s.id} d={view.d} copy={view.km} star={view.star} meta={s} index={i} />
       case 'budget':
-        return <Budget key={s.id} d={view.d} index={i} label={s.label} />
+        return <Budget key={s.id} d={view.d} copy={view.budget} meta={s} index={i} />
       case 'cities':
-        return <Cities key={s.id} cities={view.cities} heading={view.citiesHeading} index={i} label={s.label} />
+        return <Cities key={s.id} copy={view.cities} meta={s} index={i} />
       case 'routes':
-        return <Routes key={s.id} routes={view.routes} heading={view.routesHeading} index={i} label={s.label} />
+        return <Routes key={s.id} copy={view.routes} meta={s} index={i} />
       case 'anticipation':
-        return <Anticipation key={s.id} d={view.d} index={i} label={s.label} />
+        return view.timing ? <Anticipation key={s.id} copy={view.timing} meta={s} index={i} /> : null
       case 'map':
-        return view.map ? <RoutesMap key={s.id} model={view.map} mapRef={mapRef} index={i} label={s.label} /> : null
+        return view.map ? <RoutesMap key={s.id} model={view.map} copy={view.mapCopy} mapRef={mapRef} meta={s} index={i} /> : null
       case 'recap':
-        return <Recap key={s.id} view={view} index={i} label={s.label} replay={replay} periods={periods} />
+        return <Recap key={s.id} view={view} meta={s} index={i} />
     }
   }
 
   return (
-    <div ref={rootRef} style={css(`position: relative; background: #0E1219;`)}>
-      <div
-        style={css(`position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px clamp(12px, 4vw, 44px);`)}
-      >
-        <button
-          type="button"
-          onClick={onBack}
-          style={css(
-            `font-family: 'Schibsted Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: #F1F4F7; background: rgba(27,33,48,.85); backdrop-filter: blur(6px); border: none; border-radius: 999px; padding: 9px 16px; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; line-height: 1;`,
+    <div
+      className="stops wrapped"
+      ref={root}
+      style={{ '--ac': accent, '--rail': accent } as CSSProperties}
+      data-terminus={settled === last ? '' : undefined}
+    >
+      <div className="stops-track" data-stops-track="" aria-hidden="true">
+        {stops.map((s) => (
+          <div key={s.name} className="stops-stop" />
+        ))}
+      </div>
+      <div className="stops-stage">
+        {view.sections.map(section)}
+        <StopsLine stops={stops} />
+        <div className="w-top">
+          {periods.length > 1 && (
+            <button type="button" className="is-terminus" onClick={() => setPicker(true)} aria-label="Autres périodes" tabIndex={settled === last ? 0 : -1}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+                <path d="M3.5 10h17M8.5 3v4M15.5 3v4" />
+              </svg>
+              <span>Autres périodes</span>
+            </button>
           )}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M19 12H5" />
-            <path d="M11 18l-6-6 6-6" />
-          </svg>
-          <span>Retour</span>
-        </button>
-        <div
-          role="progressbar"
-          aria-label="Progression"
-          aria-valuemin={1}
-          aria-valuemax={view.sections.length}
-          aria-valuenow={1}
-          aria-valuetext={`Écran 1 sur ${view.sections.length}`}
-          style={css(`display: flex; gap: 4px; flex: 1 1 auto;`)}
-        >
-          {view.sections.map((s, i) => (
-            <div key={s.id} data-seg={i} style={css(`height: 3px; flex: 1; border-radius: 999px; background: rgba(241,244,247,.22); transition: background .4s;`)} />
-          ))}
+          <button
+            type="button"
+            className="is-terminus"
+            onClick={() => controls.current?.goTo(0)}
+            aria-label="Revoir depuis le début"
+            tabIndex={settled === last ? 0 : -1}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+              <path d="M3.2 4.6v4.6h4.6" />
+            </svg>
+            <span>Revoir depuis le début</span>
+          </button>
+          <button type="button" onClick={onBack} aria-label="Quitter le récap">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+            <span>Quitter</span>
+          </button>
         </div>
       </div>
-      <div
-        ref={scrollerRef}
-        data-scroller="true"
-        style={css(
-          `height: 100dvh; overflow-y: auto; overflow-x: hidden; scroll-snap-type: y mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch;`,
-        )}
-      >
-        {view.sections.map(section)}
-      </div>
+      {picker && <PeriodSheet periods={periods} onClose={closePicker} />}
     </div>
   )
 }

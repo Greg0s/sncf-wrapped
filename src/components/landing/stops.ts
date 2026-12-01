@@ -27,14 +27,20 @@ export function mixHex(a: string, b: string, t: number): string {
 export const INK = '#0E1219'
 export const DIM = '#6C768A'
 
-/** The stops, in order. `name` is what the "next stop" display and the desktop line labels show. */
-export const STOPS = [
+/** A stop: `name` is what the "next stop" display and the desktop line labels show, `accent` its pastel. */
+export interface Stop {
+  name: string
+  accent: string
+}
+
+/** The landing's stops, in order. */
+export const STOPS: readonly Stop[] = [
   { name: 'Départ', accent: '#8DE8FD' },
   { name: 'Spoiler', accent: '#B5B5FE' },
   { name: 'Tes réponses', accent: '#E39BFD' },
   { name: 'Mode d’emploi', accent: '#7BBFFC' },
   { name: 'Ton récap', accent: '#8DE8FD' },
-] as const
+]
 
 /** Share of the station's pastel that stays in a section's background once it has fully opened. */
 export const REST_TINT = 0.06
@@ -83,6 +89,20 @@ export function panelFrame(i: number, p: number): PanelFrame {
 export function itemProgress(open: number, n: number): number {
   const start = 0.5 + n * 0.08
   return smoothstep(start, Math.min(1, start + 0.32), open)
+}
+
+/** Ease-out that overshoots its target by ~10 % before settling (the sticker "pop"). */
+const easeOutBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2
+
+/**
+ * Entrance of the n-th sticker of a section that has opened by `open`: once the text has landed, it pops
+ * out of the headline. `t` (0 → 1) is its travel from the headline, `scale` its size, with a small overshoot.
+ */
+export function popProgress(open: number, n: number): { t: number; scale: number } {
+  // A collage holds at most 3 stickers (n = 0..2): the last one still lands by the time the section is open.
+  const start = 0.66 + Math.min(n, 2) * 0.04
+  const q = clamp((open - start) / 0.26)
+  return { t: 1 - (1 - q) ** 3, scale: 0.2 + 0.8 * easeOutBack(q) }
 }
 
 /**

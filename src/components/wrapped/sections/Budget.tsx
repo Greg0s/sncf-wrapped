@@ -1,80 +1,66 @@
-import { css } from '../../../lib/css'
-import { ScrollLine } from '../ScrollLine'
-import { SCREEN_LINES } from '../scrollLinePath'
+import type { BudgetCopy, DisplayData, SectionMeta } from '../../../lib/wrapped'
+import { BanknoteSticker, CoinsSticker, SparkSticker } from '../../Stickers'
+import { Collage, WStop, placed } from '../parts'
 import { Roll } from '../Roll'
-import type { DisplayData } from '../../../lib/wrapped'
 
-export function Budget({ d, index, label }: { d: DisplayData; index: number; label?: string | null }) {
+/** Budget: the total, the price of a trip, and where the money went (months, or years). */
+export function Budget({ d, copy, meta, index }: { d: DisplayData; copy: BudgetCopy; meta: SectionMeta; index: number }) {
   return (
-    <section
-      data-sec={index}
-      data-sec-id="budget"
-      style={css(
-        `min-height: 100dvh; scroll-snap-align: start; background: #0E1219; display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 1.8vh, 16px); padding: clamp(58px, 9vh, 96px) clamp(14px, 4vw, 60px) clamp(30px, 5vh, 60px); position: relative; overflow: hidden; isolation: isolate;`,
-      )}
-    >
-      <ScrollLine spec={SCREEN_LINES.budget} />
-      <div data-anim="up" style={css(`font-size: 14px; font-weight: 600; color: #8A93A6; padding-left: 6px;`)}>
-        {label}
-      </div>
-      <div
-        data-anim="scale"
-        data-delay="90"
-        style={css(
-          `background: #1B2130; border-radius: 28px; padding: clamp(18px, 3.4vw, 34px); display: flex; flex-direction: column; gap: clamp(14px, 2.4vh, 24px);`,
+    <WStop index={index} accent={meta.accent!}>
+      <div className="pn-txt">
+        <div className="pn-eyebrow" data-item="">
+          {meta.label}
+        </div>
+        <Collage>
+          <CoinsSticker {...placed({ main: true, w: 104, right: -58, top: -104, rot: -8, fx: -80, fy: 55 })} />
+          <BanknoteSticker {...placed({ w: 76, right: -56, top: 170, rot: 9, fx: -80, fy: -10 })} />
+          <SparkSticker {...placed({ w: 32, left: -62, top: -26, rot: 0, fx: 40, fy: 20 })} />
+        </Collage>
+        <div className="w-num" data-item="">
+          <Roll final={d.eur} suspense className="w-big" />
+          <span className="w-unit">€</span>
+        </div>
+        <h2 className="w-h2" data-item="">
+          {copy.headline}
+        </h2>
+        {copy.lead && (
+          <p className="w-lead" data-item="">
+            {copy.lead}
+          </p>
         )}
-      >
-        <div style={css(`display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); flex-wrap: wrap;`)}>
-          <div style={css(`display: flex; gap: clamp(8px, 1.6vw, 14px); animation: eyePop 2.8s ease-in-out infinite;`)}>
-            <div
-              style={css(
-                `width: clamp(48px, 10vw, 80px); height: clamp(48px, 10vw, 80px); border-radius: 50%; background: #F3BB67; color: #0E1219; display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 6vw, 46px); font-weight: 800; position: relative; overflow: hidden;`,
-              )}
-            >
-              $
-              <span style={css(`position: absolute; inset: 0; background: #1B2130; animation: blinkLid 4.4s ease-in-out infinite;`)} />
-            </div>
-            <div
-              style={css(
-                `width: clamp(48px, 10vw, 80px); height: clamp(48px, 10vw, 80px); border-radius: 50%; background: #F3BB67; color: #0E1219; display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 6vw, 46px); font-weight: 800; position: relative; overflow: hidden;`,
-              )}
-            >
-              $
-              <span style={css(`position: absolute; inset: 0; background: #1B2130; animation: blinkLid 4.4s ease-in-out infinite .08s;`)} />
-            </div>
-          </div>
-          <div style={css(`display: flex; align-items: baseline; gap: 8px; color: #F3BB67;`)}>
-            <Roll
-              final={d.eur}
-              suspense
-              style={css(`font-size: clamp(54px, 14vw, 140px); font-weight: 800; letter-spacing: -.055em; line-height: .84;`)}
-            />
-            <span style={css(`font-size: clamp(26px, 6vw, 56px); font-weight: 800;`)}>€</span>
-          </div>
-        </div>
-        <p style={css(`margin: 0; font-size: clamp(16px, 2.1vw, 22px); line-height: 1.35; max-width: 38ch; color: #DCE1EA;`)}>{d.eurNote}</p>
-        <div style={css(`display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 10px;`)}>
-          <div style={css(`background: #151A25; border-radius: 18px; padding: 13px 16px;`)}>
-            <div style={css(`font-size: 12px; color: #8A93A6; margin-bottom: 6px;`)}>Moyenne / trajet</div>
-            <div style={css(`font-size: 24px; font-weight: 800; letter-spacing: -.03em;`)}>{d.avg}</div>
-          </div>
-          {d.month && (
-            <div style={css(`background: #151A25; border-radius: 18px; padding: 13px 16px;`)}>
-              <div style={css(`font-size: 12px; color: #8A93A6; margin-bottom: 6px;`)}>Vous avez le plus dépensé en</div>
-              <div style={css(`display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;`)}>
-                <div style={css(`font-size: 24px; font-weight: 800; letter-spacing: -.03em;`)}>{d.month}</div>
-                {d.monthAmount && <div style={css(`font-size: 12px; color: #8A93A6;`)}>{d.monthAmount}</div>}
-              </div>
-            </div>
-          )}
-          {d.min && (
-            <div style={css(`background: #151A25; border-radius: 18px; padding: 13px 16px;`)}>
-              <div style={css(`font-size: 12px; color: #8A93A6; margin-bottom: 6px;`)}>Billet le moins cher</div>
-              <div style={css(`font-size: 24px; font-weight: 800; letter-spacing: -.03em;`)}>{d.min}</div>
-            </div>
-          )}
-        </div>
       </div>
-    </section>
+      {(copy.bars || copy.min) && (
+        <div className="pn-vis" data-item="">
+          <div>
+            {copy.bars && copy.barsCaption && (
+              <figure className="w-card">
+                <div className="w-bars" aria-hidden="true">
+                  {copy.bars.map((b, i) => (
+                    <i key={i} className={b.peak ? 'is-peak' : undefined} data-bar={b.pct} data-bar-axis="y" />
+                  ))}
+                </div>
+                <div className="w-bars-axis" aria-hidden="true">
+                  {copy.bars.map((b, i) => (
+                    <span key={i} className={b.peak ? 'is-peak' : undefined}>
+                      {b.label}
+                    </span>
+                  ))}
+                </div>
+                <figcaption className="w-caption">
+                  <b>{copy.barsCaption.strong}</b>
+                  {copy.barsCaption.rest}
+                </figcaption>
+              </figure>
+            )}
+            {copy.min && (
+              <div className="w-tile">
+                <span>Ton billet le moins cher</span>
+                <b>{copy.min}</b>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </WStop>
   )
 }

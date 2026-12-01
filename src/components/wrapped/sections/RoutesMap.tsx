@@ -1,9 +1,8 @@
-import { Fragment, useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react'
-import { css } from '../../../lib/css'
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import { prefersReducedMotion } from '../animation'
-import { ScrollLine } from '../ScrollLine'
-import { SCREEN_LINES } from '../scrollLinePath'
-import { CORSICA_OUTLINE, FRANCE_OUTLINE, evaluateMap, showsOutline, type MapModel } from '../../../lib/wrapped'
+import { CORSICA_OUTLINE, FRANCE_OUTLINE, evaluateMap, showsOutline, type MapModel, type SectionMeta, type WrappedView } from '../../../lib/wrapped'
+import { CalendarSticker, PinSticker, TrackSticker } from '../../Stickers'
+import { Collage, WStop, placed } from '../parts'
 
 /** Animation control by the parent screen: play when the section becomes visible, reset when it leaves. */
 export interface MapHandle {
@@ -11,17 +10,25 @@ export interface MapHandle {
   stop: () => void
 }
 
-const TICK_COLORS = { done: 'var(--ac)', current: 'color-mix(in srgb, var(--ac) 50%, transparent)', todo: 'rgba(241,244,247,.14)' }
-
-export function RoutesMap({ index, label, model, mapRef }: { index: number; label?: string | null; model: MapModel; mapRef?: Ref<MapHandle> }) {
+/** Lines of the year: the routes drawn on the map of France, month after month, once the visitor rests here. */
+export function RoutesMap({
+  index,
+  meta,
+  copy,
+  model,
+  mapRef,
+}: {
+  index: number
+  meta: SectionMeta
+  copy: WrappedView['mapCopy']
+  model: MapModel
+  mapRef?: Ref<MapHandle>
+}) {
   const [p, setP] = useState(0)
   const raf = useRef(0)
   const months = model.months.length
 
-  // No `setP(0)` here: resetting would mutate this screen's DOM while it's still leaving the
-  // viewport (mid tap-navigation scroll), which fights the scroller's mandatory scroll-snap on
-  // WebKit and bounces the page back to this section. `play()` already resets `p` on its own
-  // next start, so leaving the map mid-animation and coming back still replays from the top.
+  // Leaving the stop only pauses: `play()` restarts from the top, so coming back replays it.
   const stop = () => {
     cancelAnimationFrame(raf.current)
   }
@@ -57,140 +64,101 @@ export function RoutesMap({ index, label, model, mapRef }: { index: number; labe
   const state = evaluateMap(model, p)
   const { frame } = model
   const hub = model.cities.find((c) => c.isHub)
-  const mapTicks = state.ticks.map((t) => ({ color: TICK_COLORS[t] }))
-  const { recentTrips: mapRecentTrips, arcs: mapArcs, dots: mapDots, labels: mapLabels, km: mapKm, phase: mapPhase } = state
-  // Fixed number of row slots (the eventual count, once all trips have appeared) so the list filling in
-  // doesn't push the km counter, ticks and button around; slots not yet reached stay reserved but invisible.
-  const recentRowCount = Math.min(5, model.log.length)
-  const recentRows = Array.from({ length: recentRowCount }, (_, i) => mapRecentTrips[i] ?? null)
+  const { arcs, dots, labels } = state
 
   return (
-    <section
-      data-sec={index}
-      data-sec-id="map"
-      style={css(
-        `min-height: 100dvh; scroll-snap-align: start; background: #0E1219; display: flex; flex-direction: column; justify-content: center; gap: clamp(8px, 1.4vh, 14px); padding: clamp(46px, 7vh, 90px) clamp(14px, 4vw, 60px) clamp(16px, 3vh, 50px); position: relative; overflow: hidden; isolation: isolate;`,
-      )}
-    >
-      <ScrollLine spec={SCREEN_LINES.routesMap} />
-      <div data-anim="up" style={css(`font-size: 14px; font-weight: 600; color: #8A93A6; padding-left: 6px;`)}>
-        {label}
-      </div>
-      <div
-        data-anim="scale"
-        data-delay="90"
-        style={css(
-          `background: #1B2130; border-radius: 28px; padding: clamp(14px, 2.6vw, 26px); display: flex; flex-wrap: wrap; gap: clamp(14px, 3vw, 30px); align-items: center; max-width: 960px; width: 100%;`,
+    <WStop index={index} accent={meta.accent!}>
+      <div className="pn-txt">
+        <div className="pn-eyebrow" data-item="">
+          {meta.label}
+        </div>
+        <Collage>
+          <CalendarSticker label={copy.calendar} {...placed({ main: true, w: 96, right: -54, top: -106, rot: 8, fx: -80, fy: 55 })} />
+          <TrackSticker {...placed({ w: 84, right: -60, top: 210, rot: -6, fx: -80, fy: -10 })} />
+          <PinSticker {...placed({ w: 30, left: -60, top: -28, rot: -14, fx: 40, fy: 20 })} />
+        </Collage>
+        <h2 className="w-h2 is-big" data-item="">
+          {copy.headline}
+        </h2>
+        {copy.lead && (
+          <p className="w-lead" data-item="">
+            {copy.lead}
+          </p>
         )}
-      >
-        <div style={css(`flex: 1 1 230px; min-width: 0; display: flex; flex-direction: column; gap: 13px; order: 2;`)}>
-          <div>
-            <div style={css(`font-size: 13px; color: #8A93A6; margin-bottom: 4px;`)}>{mapPhase}</div>
-            <div style={css(`font-size: clamp(26px, 5vw, 42px); font-weight: 800; letter-spacing: -.04em; line-height: 1;`)}>
-              {mapKm} <span style={css(`font-size: .5em; font-weight: 700;`)}>km</span>
+      </div>
+      <div className="pn-vis" data-item="">
+        <div>
+          <div className="w-map">
+            <svg viewBox={`${frame.x} ${frame.y} ${frame.size} ${frame.size}`} preserveAspectRatio="xMidYMid meet" role="img" aria-label={`Tes lignes : ${model.cities.map((c) => c.name).join(', ')}`}>
+              {/* A route reaching a foreign city fades out where it leaves France, instead of stopping mid-air. */}
+              <defs>
+                {arcs.map(
+                  (a, i) =>
+                    a.fade && (
+                      <linearGradient key={i} id={`${uid}-fade-${i}`} gradientUnits="userSpaceOnUse" x1={a.fade.x1} y1={a.fade.y1} x2={a.fade.x2} y2={a.fade.y2}>
+                        <stop offset="0" style={{ stopColor: 'var(--acc)' }} stopOpacity={1} />
+                        <stop offset="1" style={{ stopColor: 'var(--acc)' }} stopOpacity={0} />
+                      </linearGradient>
+                    ),
+                )}
+              </defs>
+              {(model.regionOutline ? [model.regionOutline] : showsOutline(frame) ? [FRANCE_OUTLINE, CORSICA_OUTLINE] : []).map((points) => (
+                <polyline key={points} points={points} fill="rgba(241,244,247,.06)" stroke="rgba(241,244,247,.28)" strokeWidth={1.4 * frame.k} strokeLinejoin="round" />
+              ))}
+              {arcs.map((a, i) => (
+                <path
+                  key={i}
+                  d={a.d}
+                  fill="none"
+                  style={{ stroke: a.fade ? `url(#${uid}-fade-${i})` : 'var(--acc)' }}
+                  strokeWidth={a.w}
+                  strokeLinecap="round"
+                  opacity={a.o}
+                  pathLength="100"
+                  strokeDasharray="100"
+                  strokeDashoffset={a.off}
+                />
+              ))}
+              {dots.map((c, i) => (
+                <circle key={i} cx={c.x} cy={c.y} r={c.r} fill="#F1F4F7" opacity={c.o} />
+              ))}
+              {hub && (
+                <circle
+                  cx={hub.x}
+                  cy={hub.y}
+                  r={9 * frame.k}
+                  fill="none"
+                  style={{ stroke: 'var(--acc)', transformBox: 'fill-box', transformOrigin: 'center', animation: 'ping 2.8s ease-out infinite' }}
+                  strokeWidth={frame.k}
+                />
+              )}
+              {labels.map((t, i) => (
+                <text key={i} x={t.x} y={t.y} textAnchor={t.anchor} fill="#F1F4F7" opacity={t.o} fontFamily="Schibsted Grotesk, sans-serif" fontSize={t.fontSize} fontWeight="700">
+                  {t.name}
+                </text>
+              ))}
+            </svg>
+          </div>
+          <div className="w-player">
+            <button type="button" className="w-replay" onClick={play} aria-label="Rejouer la carte">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
+                <path d="M3.2 4.6v4.6h4.6" />
+              </svg>
+            </button>
+            <div className="w-player-info">
+              <div className="w-ticks" aria-hidden="true">
+                {state.ticks.map((t, i) => (
+                  <i key={i} className={t === 'todo' ? undefined : `is-${t}`} />
+                ))}
+              </div>
+              <span aria-live="off">
+                <b>{state.phase}</b> · {state.km} km
+              </span>
             </div>
           </div>
-          <div style={css(`display: flex; flex-direction: column; gap: 7px;`)}>
-            {recentRows.map((t, i) => (
-              <Fragment key={i}>
-                <div style={css(`display: flex; align-items: center; gap: 10px; height: 20px; opacity: ${t ? 1 - i * 0.16 : 0};`)}>
-                  <span style={css(`width: 6px; height: 6px; flex: 0 0 auto; border-radius: 999px; background: var(--ac);`)} />
-                  <span
-                    style={css(
-                      `flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;`,
-                    )}
-                  >
-                    {t?.label}
-                  </span>
-                  <span style={css(`flex: 0 0 auto; font-size: 13px; color: #8A93A6;`)}>{t?.date}</span>
-                </div>
-              </Fragment>
-            ))}
-          </div>
-          <div style={css(`display: flex; gap: 3px; padding-top: 2px;`)}>
-            {mapTicks.map((k, i) => (
-              <Fragment key={i}>
-                <div style={css(`flex: 1 1 0; height: 3px; border-radius: 999px; background: ${k.color};`)} />
-              </Fragment>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={play}
-            style={css(
-              `align-self: flex-start; font-family: 'Schibsted Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: #F1F4F7; background: #262E40; border: none; border-radius: 999px; padding: 9px 16px; cursor: pointer; transition: background .2s ease;`,
-            )}
-            className="hv-bg-333D54"
-          >
-            Rejouer
-          </button>
-        </div>
-        <div style={css(`flex: 1 1 250px; min-width: 190px; display: flex; justify-content: center; order: 1;`)}>
-          <svg
-            viewBox={`${frame.x} ${frame.y} ${frame.size} ${frame.size}`}
-            preserveAspectRatio="xMidYMid meet"
-            style={css(`width: 100%; max-width: 340px; height: clamp(190px, 36vh, 320px);`)}
-          >
-            {/* A route reaching a foreign city fades out where it leaves France, instead of stopping mid-air. */}
-            <defs>
-              {mapArcs.map(
-                (a, i) =>
-                  a.fade && (
-                    <linearGradient key={i} id={`${uid}-fade-${i}`} gradientUnits="userSpaceOnUse" x1={a.fade.x1} y1={a.fade.y1} x2={a.fade.x2} y2={a.fade.y2}>
-                      <stop offset="0" style={{ stopColor: 'var(--ac)' }} stopOpacity={1} />
-                      <stop offset="1" style={{ stopColor: 'var(--ac)' }} stopOpacity={0} />
-                    </linearGradient>
-                  ),
-              )}
-            </defs>
-            {(model.regionOutline ? [model.regionOutline] : showsOutline(frame) ? [FRANCE_OUTLINE, CORSICA_OUTLINE] : []).map((points) => (
-              <polyline key={points} points={points} fill="none" stroke="rgba(241,244,247,.18)" strokeWidth={1.2 * frame.k} strokeLinejoin="round" />
-            ))}
-            {mapArcs.map((a, i) => (
-              <path
-                key={i}
-                d={a.d}
-                fill="none"
-                style={{ stroke: a.fade ? `url(#${uid}-fade-${i})` : 'var(--ac)' }}
-                strokeWidth={a.w}
-                strokeLinecap="round"
-                opacity={a.o}
-                pathLength="100"
-                strokeDasharray="100"
-                strokeDashoffset={a.off}
-              />
-            ))}
-            {mapDots.map((c, i) => (
-              <circle key={i} cx={c.x} cy={c.y} r={c.r} style={{ fill: 'var(--ac)' }} opacity={c.o} />
-            ))}
-            {hub && (
-              <circle
-                cx={hub.x}
-                cy={hub.y}
-                r={9 * frame.k}
-                fill="none"
-                style={{ stroke: 'var(--ac)', transformBox: 'fill-box', transformOrigin: 'center', animation: 'ping 2.8s ease-out infinite' }}
-                strokeWidth={frame.k}
-              />
-            )}
-            {mapLabels.map((t, i) => (
-              <text
-                key={i}
-                x={t.x}
-                y={t.y}
-                textAnchor={t.anchor}
-                fill="#F1F4F7"
-                opacity={t.o}
-                fontFamily="Schibsted Grotesk, sans-serif"
-                fontSize={t.fontSize}
-                fontWeight="600"
-              >
-                {t.name}
-              </text>
-            ))}
-          </svg>
         </div>
       </div>
-    </section>
+    </WStop>
   )
 }

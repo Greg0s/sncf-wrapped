@@ -15,21 +15,21 @@ const BASE = import.meta.env.BASE_URL // '/'
 export const ROUTES: Record<Route, { slug: string; title: string; description: string }> = {
   landing: {
     slug: '',
-    title: 'SNCF Wrapped : le récap de vos trajets en train',
+    title: 'SNCF Wrapped : le récap de tes trajets en train',
     description:
-      "Transformez l'export RGPD de SNCF Connect en rétrospective animée : kilomètres, villes, trajets favoris, budget. 100 % dans votre navigateur, rien n'est envoyé.",
+      'Transforme ton export RGPD SNCF Connect en rétrospective animée : kilomètres, villes, trajets fétiches, budget. 100 % dans ton navigateur, rien n’est envoyé.',
   },
   data: {
     slug: 'obtenir-mes-donnees/',
     title: 'Récupérer son historique de trajets SNCF Connect (demande RGPD) · SNCF Wrapped',
     description:
-      "Demandez à SNCF Connect l'historique de vos trajets en train : e-mail RGPD pré-rempli pour dpo@connect.sncf, réponse sous un mois. Rien n'est envoyé à ce site.",
+      'Demande à SNCF Connect l’historique de tes trajets en train : e-mail RGPD pré-rempli pour dpo@connect.sncf, réponse sous un mois. Rien n’est envoyé à ce site.',
   },
   legal: {
     slug: 'mentions-legales/',
     title: 'Mentions légales et confidentialité · SNCF Wrapped',
     description:
-      "Mentions légales et politique de confidentialité de SNCF Wrapped : votre export SNCF Connect est lu dans votre navigateur et n'est jamais envoyé.",
+      'Mentions légales et politique de confidentialité de SNCF Wrapped : ton export SNCF Connect est lu dans ton navigateur et n’est jamais envoyé.',
   },
 }
 

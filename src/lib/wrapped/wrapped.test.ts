@@ -5,9 +5,9 @@ import stationData from '../parsing/data/gares.json'
 import { accentFor } from './accents'
 import { buildWrappedView } from './buildWrappedView'
 import { abbreviateCityName } from './cityAbbrev'
-import { fmtEur, fmtNum, plural } from './format'
+import { fmtCompact, fmtEur, fmtNum, plural } from './format'
 import { FULL_FRAME, arcPath, computeFrame, evaluateMap, showsOutline } from './mapModel'
-import { anticipationNote, earthPhrase } from './phrases'
+import { anticipationHeadline, anticipationNote, earthPhrase, kmHeadline } from './phrases'
 import { regionOf } from './regions'
 import { assignSlots, buildStar } from './star'
 
@@ -43,6 +43,9 @@ describe('formats', () => {
     expect(fmtEur(63.7)).toBe('64 €')
     expect(fmtEur(1.5)).toBe('1,50 €')
     expect(fmtEur(9)).toBe('9 €')
+  })
+  it('abrège les totaux de la carte à partager à partir de 6 chiffres', () => {
+    expect([99_999, 100_000, 236_069, 999_499, 999_600, 2_190_928].map(fmtCompact)).toEqual(['99 999', '100k', '236k', '999k', '1M', '2,2M'])
   })
   it('accorde 0 et 1 au singulier', () => {
     expect([0, 1, 2].map((n) => plural(n, 'trajet', 'trajets'))).toEqual(['trajet', 'trajet', 'trajets'])
@@ -83,15 +86,23 @@ describe('earthPhrase', () => {
 
 describe('anticipationNote', () => {
   const base = { tripsConsidered: 10, averageDays: 12.4, minDays: 0, maxDays: 40, bookingWeekday: null }
-  const stats = { period: { kind: 'year', year: 2026 }, years: [2026] } as unknown as Parameters<typeof anticipationNote>[1]
   it('cite le nombre d’achats le jour même quand il est minoritaire', () => {
-    expect(anticipationNote({ ...base, sameDayCount: 3 }, stats)).toBe('Vous réservez en moyenne 12 jours avant le départ. Et 3 fois, vous avez acheté votre billet le jour même.')
+    expect(anticipationNote({ ...base, sameDayCount: 3 })).toBe('C’est ton délai moyen entre l’achat et le départ. Et 3 fois, le jour même. On ne juge pas.')
+    expect(anticipationNote({ ...base, sameDayCount: 1 })).toContain('Et une fois, le jour même.')
   })
   it('dit « plus d’un billet sur deux » quand ils sont majoritaires', () => {
-    expect(anticipationNote({ ...base, sameDayCount: 6 }, stats)).toContain("Plus d'un billet sur deux")
+    expect(anticipationNote({ ...base, sameDayCount: 6 })).toContain('plus d’un billet sur deux')
   })
   it('sans achat le jour même, cite l’achat le plus tardif', () => {
-    expect(anticipationNote({ ...base, sameDayCount: 0, minDays: 2 }, stats)).toContain('Votre achat le plus tardif : 2 jours')
+    expect(anticipationNote({ ...base, sameDayCount: 0, minDays: 2 })).toContain('Au plus tard, 2 jours avant.')
+  })
+  it('titre selon le délai moyen', () => {
+    expect([1, 12, 30, 90].map((averageDays) => anticipationHeadline({ ...base, sameDayCount: 0, averageDays }))).toEqual([
+      'Toujours à la dernière minute.',
+      'Ni trop tôt, ni trop tard.',
+      'Organisé, mais pas trop.',
+      'Tu prévois tout. Vraiment tout.',
+    ])
   })
 })
 
@@ -107,18 +118,20 @@ describe('accentFor', () => {
 describe('buildWrappedView — scénario complet', () => {
   const { stats, view } = viewOf(scenario)
 
-  it('affiche les 8 écrans, numérotés dans l’ordre', () => {
+  it('affiche les 8 arrêts, numérotés dans l’ordre, chacun avec sa couleur', () => {
     expect(view.sections.map((s) => s.id)).toEqual(['teaser', 'km', 'budget', 'cities', 'routes', 'anticipation', 'map', 'recap'])
     expect(view.sections.map((s) => s.label)).toEqual([
-      null,
-      '01 — Distance parcourue',
-      '02 — Ce que ça vous a coûté',
-      '03 — Vos destinations',
-      '04 — Vos itinéraires',
-      '05 — Votre anticipation',
-      "06 — Vos lignes de l'année",
-      '07 — Votre carte à partager',
+      'SNCF Wrapped · Édition 2026',
+      '01 — Tes kilomètres',
+      '02 — Ce que ça t’a coûté',
+      '03 — Tes destinations',
+      '04 — Tes trajets fétiches',
+      '05 — Ton timing',
+      '06 — Tes lignes de l’année',
+      'Terminus — Ta carte à partager',
     ])
+    expect(view.sections[0]).toMatchObject({ name: 'Départ', accent: null }) // the departure takes the period's accent
+    expect(view.sections.slice(1).every((s) => /^#[0-9A-F]{6}$/.test(s.accent ?? ''))).toBe(true)
   })
 
   it('n’affiche jamais d’heures à bord', () => {
@@ -130,44 +143,56 @@ describe('buildWrappedView — scénario complet', () => {
     expect(view.d).toMatchObject({ period: 'Édition 2026', big: '2026', bigA: '2026', bigB: '2026', years: ['2026'] })
   })
 
-  it('rédige les notes des écrans Kilomètres et Budget à partir des chiffres', () => {
+  it('remplit le départ', () => {
+    expect(view.teaser).toMatchObject({ big: '2026', bigUnit: null, bigIsYear: true, title: 'Ton année sur les rails' })
+    expect(view.teaser.ticket).toMatchObject({ kind: 'ALLER-RETOUR', title: 'TON ANNÉE', count: '8', sub: 'Janv. → Avr. 2026' })
+  })
+
+  it('rédige les écrans Kilomètres et Budget à partir des chiffres', () => {
     expect(view.d.km).toBe(fmtNum(stats.distance.estimatedKm))
-    expect(view.d.kmNote).toBe(
-      `${earthPhrase(stats.distance.earthLaps)}, en 8 trajets. Votre plus long trajet : Saint-Étienne — Paris (490 km), un samedi matin.`,
-    )
+    expect(view.km.headline).toBe(kmHeadline(stats.distance.earthLaps))
+    expect(view.km.lead).toBe('Ton plus long trajet : Saint-Étienne → Paris, 490 km. Un samedi matin, en plus.')
+    expect(view.km.chips).toEqual(['8 trajets', '195 km en moyenne'])
+    expect(view.km.caption).toMatch(/vol d’oiseau/)
     expect(view.d.trips).toBe('8')
     expect(view.d.tripsLabel).toBe('trajets')
-    expect(view.d.kmPer).toMatch(/^\d[\d ]* km \/ trajet$/)
-    expect(view.d.kmFootnote).toMatch(/vol d'oiseau/)
     expect(view.d.eur).toBe('177')
-    expect(view.d.eurNote).toBe('Soit 22 € par trajet et 44 € par mois. Votre billet le plus cher : 60 € pour un aller-retour Saint-Étienne — Annecy un dimanche après-midi.')
-    expect(view.d.avg).toBe('22 €')
-    expect(view.d.month).toBe('Février')
-    expect(view.d.min).toBe('1,20 €')
+    expect(view.budget.headline).toBe('Soit 22 € le trajet.')
+    expect(view.budget.lead).toBe('Ton billet le plus cher : 60 € pour un aller-retour Saint-Étienne ↔ Annecy. Aïe.')
+    expect(view.budget.bars).toHaveLength(12) // one per month
+    expect(view.budget.bars!.filter((b) => b.peak).map((b) => b.label)).toEqual(['F'])
+    expect(view.budget.barsCaption).toEqual({ strong: 'Février, 87 €.', rest: ' Ton mois le plus cher.' })
+    expect(view.budget.min).toBe('1,20 €')
   })
 
-  it('remplit l’écran Anticipation', () => {
-    expect(view.d).toMatchObject({ adv: '13', advUnit: 'jours', advSideLabel: 'Achats le jour même', advSideValue: '3 trajets', advMax: '31 jours', advDay: 'Lundi' })
-    expect(view.d.advNote).toBe('Vous réservez en moyenne 13 jours avant le départ. Et 3 fois, vous avez acheté votre billet le jour même.')
-  })
-
-  it('classe villes et itinéraires sans jamais dépasser ce qui existe', () => {
-    expect(view.cities).toEqual([
-      { rank: '01', name: 'Annecy', count: '1 visite', pct: 100 },
-      { rank: '02', name: 'Lyon', count: '1 visite', pct: 100 },
-      { rank: '03', name: 'Paris', count: '1 visite', pct: 100 },
-      { rank: '04', name: 'Roanne', count: '1 visite', pct: 100 },
+  it('remplit l’écran Timing', () => {
+    expect(view.timing).toMatchObject({ days: '13', unit: 'jours', headline: 'Ni trop tôt, ni trop tard.', max: '31 j', avg: '13 j' })
+    expect(view.timing!.lead).toBe('C’est ton délai moyen entre l’achat et le départ. Et 3 fois, le jour même. On ne juge pas.')
+    expect(view.timing!.avgPos).toBeGreaterThan(0)
+    expect(view.timing!.avgPos).toBeLessThan(1)
+    expect(view.timing!.tiles).toEqual([
+      { label: 'Ton record d’avance', value: '31 jours' },
+      { label: 'Ton jour préféré', value: 'lundi' },
     ])
-    expect(view.routes).toHaveLength(4)
-    expect(view.routes[0]).toMatchObject({ rank: '01', label: 'Saint-Étienne Châteaucreux ↔ Paris Gare de Lyon', count: '2', countLabel: 'trajets' })
-    expect(view.routes[3]).toMatchObject({ count: '1', countLabel: 'trajet' })
-    expect(view.routes[0].meta).toMatch(/^\d[\d ]* km$/)
   })
 
-  it('titre l’écran Itinéraires selon qu’un trajet domine ou non', () => {
-    expect(view.routesHeading).toBe('Les trajets que vous refaites le plus.') // tie at the top
+  it('classe villes et trajets sans jamais dépasser ce qui existe', () => {
+    expect(view.cities.rows).toEqual([
+      { rank: '01', name: 'Annecy', count: '1 fois', pct: 100 },
+      { rank: '02', name: 'Lyon', count: '1 fois', pct: 100 },
+      { rank: '03', name: 'Paris', count: '1 fois', pct: 100 },
+      { rank: '04', name: 'Roanne', count: '1 fois', pct: 100 },
+    ])
+    expect(view.cities.headline).toBe('Annecy, Lyon… 4 villes à égalité.')
+    expect(view.routes.rows).toHaveLength(4)
+    expect(view.routes.rows[0]).toEqual({ label: 'Saint-Étienne ↔ Paris', count: '2×' })
+    expect(view.routes.rows[3]).toEqual({ label: 'Saint-Étienne ↔ Lyon', count: '1×' })
+  })
+
+  it('titre l’écran Trajets selon qu’un trajet domine ou non', () => {
+    expect(view.routes.headline).toBe('Pas de favori, que des habitués.') // tie at the top
     const dominant = viewOf([...scenario, { departure: '2026-02-20T09:00:00.000Z', origin: SEC, destination: 'ROANNE' }, { departure: '2026-02-21T09:00:00.000Z', origin: SEC, destination: 'ROANNE' }])
-    expect(dominant.view.routesHeading).toBe('Un trajet revient plus souvent que tous les autres.')
+    expect(dominant.view.routes.headline).toBe('Saint-Étienne ↔ Roanne, ton grand classique.')
   })
 
   it('prépare la carte à partager : 3 lignes au plus, itinéraires en noms de villes', () => {
@@ -184,6 +209,9 @@ describe('buildWrappedView — plusieurs années', () => {
     const ds = buildTripDataset(parsed.data.trips, index, '2026-06-30')
     const view = buildWrappedView(computeWrappedStats(ds, { kind: 'all' }))
     expect(view.d).toMatchObject({ big: '2 ans', bigA: '2025', bigB: '2026', years: ['2025', '2026'] })
+    expect(view.teaser).toMatchObject({ eyebrow: 'SNCF Wrapped · De 2025 à 2026', big: '2', bigUnit: 'ans', bigIsYear: false, title: 'Tes années sur les rails' })
+    expect(view.sections.find((s) => s.id === 'map')!.name).toBe('Tes lignes de la période')
+    expect(view.budget.bars!.map((b) => b.label)).toEqual(['2025', '2026']) // one bar per year
   })
 })
 
@@ -193,37 +221,47 @@ describe('buildWrappedView — adaptation aux petits volumes', () => {
       { departure: '2026-02-01T10:00:00.000Z', origin: SEC, destination: 'ROANNE', amount: '9' },
       { departure: '2026-02-02T10:00:00.000Z', origin: SEC, destination: 'ROANNE', amount: '9' },
     ])
-    expect(view.cities).toHaveLength(1)
-    expect(view.cities[0]).toMatchObject({ name: 'Roanne', count: '2 visites' }) // the home city is excluded from return trips
-    expect(view.citiesHeading).toBe('Une seule ville vous a vu arriver.')
-    expect(view.routesHeading).toBe("Vous n'avez fait qu'un seul itinéraire.")
+    expect(view.cities.rows).toHaveLength(1)
+    expect(view.cities.rows[0]).toMatchObject({ name: 'Roanne', count: '2 fois' }) // the home city is excluded from return trips
+    expect(view.cities).toMatchObject({ single: true, top: 'Roanne', headline: 'Roanne, et rien d’autre.' })
+    expect(view.routes.headline).toBe('Saint-Étienne ↔ Roanne, et c’est tout.')
+    expect(view.sections.find((s) => s.id === 'cities')!.name).toBe('Ta destination')
+    expect(view.sections.find((s) => s.id === 'routes')!.name).toBe('Ton trajet fétiche')
     expect(view.cardCities).toHaveLength(1)
   })
 
   it('retire l’écran Anticipation sans dates de commande cohérentes, et renumérote', () => {
     const { view } = viewOf([{ departure: '2026-02-01T10:00:00.000Z', orderDate: '2026-03-01', origin: SEC, destination: 'ROANNE', amount: '9' }])
     expect(view.sections.map((s) => s.id)).not.toContain('anticipation')
-    expect(view.sections.map((s) => s.label)).toEqual([null, '01 — Distance parcourue', '02 — Ce que ça vous a coûté', '03 — Vos destinations', '04 — Vos itinéraires', "05 — Vos lignes de l'année", '06 — Votre carte à partager'])
+    expect(view.timing).toBeNull()
+    expect(view.sections.map((s) => s.label)).toEqual([
+      'SNCF Wrapped · Édition 2026',
+      '01 — Tes kilomètres',
+      '02 — Ce que ça t’a coûté',
+      '03 — Ta destination',
+      '04 — Ton trajet fétiche',
+      '05 — Tes lignes de l’année',
+      'Terminus — Ta carte à partager',
+    ])
   })
 
   it('retire Kilomètres et la carte quand aucune gare n’a de coordonnées (libellés inconnus)', () => {
     const { view } = viewOf([{ departure: '2026-02-01T10:00:00.000Z', origin: 'LYON PART DIEU', destination: 'TOKYO SHINJUKU', amount: '30' }])
     expect(view.sections.map((s) => s.id)).toEqual(['teaser', 'budget', 'cities', 'routes', 'anticipation', 'recap'])
     expect(view.map).toBeNull()
-    expect(view.cities[0].name).toBe('Tokyo Shinjuku')
-    expect(view.routes[0].meta).toBe('') // no known distance
+    expect(view.cities.rows[0].name).toBe('Tokyo Shinjuku')
   })
 
   it('retire Budget quand aucun montant n’est lisible', () => {
     const { view } = viewOf([{ departure: '2026-02-01T10:00:00.000Z', origin: SEC, destination: 'ROANNE', amount: '' }])
     expect(view.sections.map((s) => s.id)).not.toContain('budget')
-    expect(view.d.min).toBeNull()
+    expect(view.budget.min).toBeNull()
   })
 
   it('un trajet unique reste affichable', () => {
     const { view } = viewOf([{ departure: '2026-02-01T10:00:00.000Z', origin: 'PARIS GARE DE LYON', destination: 'LYON PART DIEU', amount: '55' }])
     expect(view.d.tripsLabel).toBe('trajet')
-    expect(view.d.eurNote).toBe('Soit 55 € par trajet. Votre billet le plus cher : 55 € pour un Paris — Lyon un dimanche matin.')
+    expect(view.budget).toMatchObject({ headline: 'Soit 55 € le trajet.', lead: 'Un seul billet : 55 € pour un Paris → Lyon. Aïe.', bars: null, min: null })
     expect(view.sections.map((s) => s.id)).toContain('map')
   })
 })
@@ -344,7 +382,7 @@ describe('carte des trajets', () => {
   it('dessine tous les itinéraires géolocalisés, même au-delà du top 5 affiché sur l’écran de classement', () => {
     const cities = ['ROANNE', 'LYON PART DIEU', 'PARIS GARE DE LYON', 'ANNECY', 'MONTPELLIER SAINT ROCH', 'BORDEAUX SAINT JEAN']
     const many = viewOf(cities.map((dest, i) => ({ departure: `2026-02-0${i + 1}T10:00:00.000Z`, origin: SEC, destination: dest })))
-    expect(many.view.routes).toHaveLength(5) // ranking screen stays capped
+    expect(many.view.routes.rows).toHaveLength(5) // ranking screen stays capped
     expect(many.view.map!.routes).toHaveLength(6) // the map draws every geolocated route
   })
 

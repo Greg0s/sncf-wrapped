@@ -11,9 +11,9 @@ const AUTHOR = { '@type': 'Person', name: 'Greg', url: 'https://gregoiretinn.es'
 
 /** The three steps of the data-request page, shown on the page and described by its HowTo. */
 export const DATA_REQUEST_STEPS = [
-  { name: 'Envoyez la demande', text: "Indiquez vos informations et envoyez l'email prérempli en moins de 30s." },
-  { name: 'Attendez la réponse', text: 'Sous 1 mois maximum, souvent 2 semaines environ.' },
-  { name: 'Revenez importer', text: 'Déposez le fichier reçu ici, et votre récap se génère aussitôt.' },
+  { name: 'Envoie la demande', text: 'Tes infos, un mail tout prêt, 30 secondes.' },
+  { name: 'Attends la réponse', text: 'Un mois maximum, souvent deux semaines.' },
+  { name: 'Reviens l’importer', text: 'Dépose le fichier reçu ici, ton récap se fait aussitôt.' },
 ] as const
 
 /** The page's JSON-LD object, or null for a page that has none. */
