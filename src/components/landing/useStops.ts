@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { DIM, INK, REST_TINT, approachingStop, arrival, clamp, easeInOutCubic, itemProgress, mixHex, panelFrame, popProgress, smoothstep, stationY, type Stop } from './stops'
+import { DIM, INK, REST_TINT, approachingStop, arrival, clamp, itemLift, itemProgress, mixHex, panelFrame, rideEase, popProgress, smoothstep, stationY, type Stop } from './stops'
 
 /*
  * Drives a page of stops (see stops.ts): the landing, and the wrapped itself. The page doesn't scroll: an invisible track of N full-screen,
@@ -13,7 +13,7 @@ import { DIM, INK, REST_TINT, approachingStop, arrival, clamp, easeInOutCubic, i
  */
 
 const DESKTOP_MIN_WIDTH = 761 // keep in sync with the 760px breakpoint in landing.css
-const GLIDE_MS = 1150
+const GLIDE_MS = 980
 const SETTLE_MS = 120
 const MOMENTUM_GUARD_MS = 160 // a wheel event this soon after the last one still belongs to the same gesture
 const WHEEL_THRESHOLD = 24 // px of accumulated delta before a gesture counts (filters trackpad jitter)
@@ -148,6 +148,13 @@ export function useStops(
       if (near !== approached) {
         approached = near
         approachRef.current?.(near)
+        // The station rings once as the stop opens (CSS animation, restarted on each arrival).
+        const dot = dots[near]
+        if (dot && !reduced) {
+          dot.classList.remove('is-pulse')
+          void dot.offsetWidth
+          dot.classList.add('is-pulse')
+        }
       }
       const { x, top, bottom, gap, W, H } = L
       root!.style.setProperty('--ya', `${top}px`)
@@ -253,8 +260,9 @@ export function useStops(
         // Content lands one element after another while the bubble finishes filling the screen.
         items[i].forEach((it, n) => {
           const q = itemProgress(fr.open, n)
+          const lift = itemLift(fr.open, n)
           it.style.opacity = q.toFixed(3)
-          it.style.transform = q >= 1 ? 'none' : `translateY(${((1 - q) * 18).toFixed(1)}px)`
+          it.style.transform = q >= 1 && Math.abs(lift) < 0.05 ? 'none' : `translateY(${lift.toFixed(1)}px)`
         })
         pops[i].forEach(({ el: it, fx, fy }, n) => {
           const { t, scale } = popProgress(fr.open, n)
@@ -309,7 +317,7 @@ export function useStops(
       track!.style.scrollSnapType = 'none' // the snap would fight the scripted scroll
       const step = (now: number) => {
         const q = clamp((now - start) / duration)
-        track!.scrollTop = from + (target - from) * easeInOutCubic(q)
+        track!.scrollTop = from + (target - from) * rideEase(q)
         if (q < 1) glideFrame = requestAnimationFrame(step)
         else {
           gliding = false

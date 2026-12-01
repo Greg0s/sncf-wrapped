@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STOPS, approachingStop, arrival, itemProgress, mixHex, panelFrame, popProgress, stationY } from './stops'
+import { STOPS, approachingStop, arrival, cubicBezier, itemLift, itemProgress, rideEase, mixHex, panelFrame, popProgress, stationY } from './stops'
 
 const N = STOPS.length
 
@@ -98,5 +98,34 @@ describe('approachingStop', () => {
   it('at rest, is the nearest stop', () => {
     expect(approachingStop(2, 2)).toBe(2)
     expect(approachingStop(1.4, 1.4)).toBe(1)
+  })
+})
+
+describe('rideEase', () => {
+  it('runs from 0 to 1 without going back', () => {
+    expect(rideEase(0)).toBe(0)
+    expect(rideEase(1)).toBe(1)
+    let prev = 0
+    for (let i = 1; i <= 100; i++) {
+      const v = rideEase(i / 100)
+      expect(v).toBeGreaterThanOrEqual(prev - 1e-9)
+      prev = v
+    }
+  })
+  it('is mostly there past the middle, so the landing is long and soft', () => {
+    expect(rideEase(0.5)).toBeGreaterThan(0.6)
+  })
+  it('matches the CSS ease curve', () => {
+    expect(cubicBezier(0.25, 0.1, 0.25, 1)(0.5)).toBeCloseTo(0.8024, 3)
+  })
+})
+
+describe('itemLift', () => {
+  it('starts low, overshoots a little, and settles at 0', () => {
+    expect(itemLift(0, 0)).toBeCloseTo(22)
+    expect(itemLift(1, 0)).toBe(0)
+    const mins = Array.from({ length: 50 }, (_, i) => itemLift(0.5 + i * 0.01, 0))
+    expect(Math.min(...mins)).toBeLessThan(0)
+    expect(Math.min(...mins)).toBeGreaterThan(-4)
   })
 })

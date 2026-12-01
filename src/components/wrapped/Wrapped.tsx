@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { SectionMeta, WrappedView } from '../../lib/wrapped'
 import type { ImportPeriod } from '../landing/ImportModal'
 import { StopsLine } from '../landing/StopsLine'
@@ -53,6 +53,11 @@ export function Wrapped({ view, accent, onBack, periods }: { view: WrappedView; 
     if (view.sections[k]?.id === 'map') mapTimer.current = window.setTimeout(() => mapRef.current?.play(), MAP_PLAY_DELAY_MS)
     else mapRef.current?.stop()
   }
+  // Forget what played when the engine is torn down (StrictMode remount, new period): it settles again.
+  useEffect(() => {
+    const done = played.current
+    return () => done.clear()
+  }, [])
   const controls = useStops(root, { stops, onSettle, onApproach: play, paused: picker })
   const closePicker = useCallback(() => setPicker(false), [])
 

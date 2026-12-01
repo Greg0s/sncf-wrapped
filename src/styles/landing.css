@@ -133,6 +133,9 @@
 .stops-endline { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 46; overflow: visible; pointer-events: none; }
 .stops-endline path { fill: none; stroke: var(--rail, #8DE8FD); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .stops-dot { position: absolute; left: 0; top: 0; z-index: 50; width: 13px; height: 13px; border-radius: 50%; border: 2.5px solid #6C768A; background: var(--ink); }
+.stops-dot::after { content: ""; position: absolute; inset: -2.5px; border-radius: 50%; border: 2px solid; border-color: inherit; opacity: 0; pointer-events: none; }
+.stops-dot.is-pulse::after { animation: dotPulse .7s cubic-bezier(.16, .84, .26, 1); }
+@keyframes dotPulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
 .stops-names { display: none; }
 
 .stops-display {
