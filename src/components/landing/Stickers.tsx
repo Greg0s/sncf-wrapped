@@ -7,24 +7,19 @@
 const INK = '#0E1219'
 const PAPER = '#F1F4F7'
 
-/** "Aller simple, destination : ton récap", stamped. */
+/** "Aller simple, destination : ton récap". */
 export function TicketSticker() {
   const body = 'M14 8 H206 a8 8 0 0 1 8 8 V42 a13 13 0 0 0 0 26 V94 a8 8 0 0 1 -8 8 H14 a8 8 0 0 1 -8 -8 V68 a13 13 0 0 0 0 -26 V16 a8 8 0 0 1 8 -8 Z'
   return (
     <svg className="sticker sticker-ticket" viewBox="0 0 220 110" aria-hidden="true" data-item="">
       <path d={body} fill={PAPER} stroke={PAPER} strokeWidth="10" strokeLinejoin="round" />
       <path d={body} fill="#8DE8FD" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M158 14 V96" stroke={INK} strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
+      <path d="M152 14 V96" stroke={INK} strokeWidth="2" strokeDasharray="4 5" strokeLinecap="round" />
       <text x="24" y="34" fill={INK} fontSize="10" fontWeight="700" letterSpacing=".08em">ALLER SIMPLE</text>
       <text x="24" y="62" fill={INK} fontSize="22" fontWeight="800" letterSpacing="-.03em">TON RÉCAP</text>
       <text x="24" y="84" fill={INK} fontSize="10" fontWeight="600" opacity=".7">Voiture 12 · Place 47</text>
-      <text x="186" y="40" fill={INK} fontSize="9" fontWeight="700" textAnchor="middle" opacity=".7">VOIE</text>
-      <text x="186" y="74" fill={INK} fontSize="30" fontWeight="800" textAnchor="middle">B</text>
-      <g transform="rotate(-14 128 30)" opacity=".9">
-        <circle cx="128" cy="30" r="21" fill="none" stroke="#C45FE8" strokeWidth="2.5" />
-        <circle cx="128" cy="30" r="16.5" fill="none" stroke="#C45FE8" strokeWidth="1.2" />
-        <text x="128" y="32.5" fill="#C45FE8" fontSize="6.4" fontWeight="800" textAnchor="middle" letterSpacing=".04em">COMPOSTÉ</text>
-      </g>
+      <text x="181" y="38" fill={INK} fontSize="9" fontWeight="700" textAnchor="middle" opacity=".7">VOIE</text>
+      <text x="181" y="74" fill={INK} fontSize="30" fontWeight="800" textAnchor="middle">B</text>
     </svg>
   )
 }
