@@ -86,7 +86,7 @@
 .page-intro h1 { margin: 14px 0 12px; font-size: 40px; line-height: .96; font-weight: 800; letter-spacing: -.045em; max-width: 9ch; text-wrap: balance; }
 .page.is-legal .page-intro h1 { max-width: none; margin-bottom: 28px; }
 .page-intro p { margin: 0; font-size: 16px; line-height: 1.45; color: #C0C8D4; max-width: 30ch; }
-.page-stk { position: absolute; right: -2px; top: -40px; width: 96px; rotate: 9deg; }
+.page-stk { position: absolute; right: 18px; top: -34px; width: 92px; rotate: 9deg; }
 .page-note { margin: 40px 0 0; font-size: 13px; line-height: 1.5; color: #8A93A6; max-width: 40ch; }
 .page-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 56px; font-size: 13px; color: #6C768A; }
 .page-foot a, .page-foot button { color: #6C768A; border: none; text-decoration: underline; text-underline-offset: 3px; background: none; padding: 0; font: inherit; cursor: pointer; }
