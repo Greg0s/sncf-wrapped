@@ -114,7 +114,8 @@ describe(`${SEEDS} exports aléatoires`, () => {
         expect(ids[0], c).toBe('teaser')
         expect(ids[ids.length - 1], c).toBe('recap')
         expect(new Set(ids).size, `${c} : écrans uniques`).toBe(ids.length)
-        expect(view.sections.slice(1).map((s) => s.label?.slice(0, 2)), `${c} : numérotation`).toEqual(ids.slice(1).map((_, i) => String(i + 1).padStart(2, '0')))
+        expect(view.sections.slice(1, -1).map((s) => s.label.slice(0, 2)), `${c} : numérotation`).toEqual(ids.slice(1, -1).map((_, i) => String(i + 1).padStart(2, '0')))
+        expect(view.sections[view.sections.length - 1].label, c).toMatch(/^Terminus — /)
         expect(ids.includes('map'), `${c} : carte`).toBe(view.map !== null)
         expect(ids.includes('cities'), `${c}: cities`).toBe(stats.destinations.mode !== 'empty')
 

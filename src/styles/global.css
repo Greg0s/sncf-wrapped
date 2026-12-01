@@ -1,24 +1,13 @@
-/* Styles globaux de la maquette (SNCF Wrapped v3) : reset, police, animations, survols. */
+/* Global styles: reset, font, shared keyframes. Each part of the site has its own sheet (landing, wrapped, pages). */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body { font-family: 'Schibsted Grotesk', Helvetica, Arial, sans-serif; background: #0E1219; color: #F1F4F7; -webkit-font-smoothing: antialiased; }
 a { color: #8DE8FD; text-decoration: none; border-bottom: 1px solid rgba(141,232,253,.4); }
 a:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
 
-@keyframes glide { from { transform: translateX(-28%); } to { transform: translateX(126%); } }
-@keyframes glideFade { 0%, 100% { opacity: 0; } 4%, 96% { opacity: 1; } }
-@keyframes ties { from { background-position-x: 0; } to { background-position-x: -40px; } }
-@keyframes bob { 0%,100% { transform: translateY(0); opacity: .5; } 50% { transform: translateY(7px); opacity: 1; } }
-@keyframes eyePop { 0%,100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.06) rotate(4deg); } }
-@keyframes blinkLid { 0%, 88%, 100% { transform: translateY(-104%); } 93% { transform: translateY(0); } }
 @keyframes ping { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes veilIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes ringTick { 0%, 55%, 100% { opacity: 0; } 65%, 90% { opacity: 1; } }
-/* -54 = 3 x the "8 10" dash pattern length (18px), so the loop realigns with no jump */
-@keyframes dashy { to { stroke-dashoffset: -54; } }
 /*
  * The logo's line drawing itself (components/Logo.tsx). Its path has pathLength=1, so stroke-dashoffset = 1 - drawn share.
  * The line overshoots the tile on both sides and is clipped there: it is only on screen from ~6% to ~93% of its
@@ -26,89 +15,10 @@ a:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
  */
 @keyframes logoDraw { from { stroke-dashoffset: .94; } to { stroke-dashoffset: .06; } }
 
-/*
- * États de survol/focus de la maquette (attributs style-hover / style-focus). Les styles de base sont en ligne,
- * d'où les !important : ils doivent l'emporter sur l'inline le temps du survol.
- */
-.hv-bg-262E40:hover { background: #262E40 !important; }
-.hv-bg-333D54:hover { background: #333D54 !important; }
-.hv-cta:hover { transform: translateY(-2px) !important; filter: brightness(1.06) !important; }
-.hv-outline:hover { border-color: #F1F4F7 !important; background: rgba(241,244,247,.06) !important; }
-.hv-lift-5:hover { transform: translateY(-5px) !important; }
-.hv-lift-2:hover { transform: translateY(-2px) !important; }
-.hv-change:hover { border-color: #F1F4F7 !important; color: #F1F4F7 !important; }
-.hv-border:hover { border-color: #F1F4F7 !important; }
-.focus-accent:focus { border-color: var(--ac) !important; }
-
-/* Signature link ("par Greg"): hover-only opacity fade, gated to devices that actually support hover (desktop). */
-@media (hover: hover) {
-  .hv-opacity-80:hover { opacity: .8 !important; }
-}
-
-/*
- * Action bar under the shareable card (Recap): a labelled download CTA plus round icon buttons.
- * Wide sizing by default (mockup "Boutons partage" 1A, 420px), compact on narrow screens (300px).
- */
-.act-cta { font-size: 16px; padding: 14px 24px; gap: 9px; }
-.act-cta svg { width: 17px; height: 17px; }
-.act-icon { width: 48px; height: 48px; }
-.act-icon svg { width: 19px; height: 19px; }
-.act-bar { gap: 10px; }
-@media (max-width: 420px) {
-  .act-cta { font-size: 14px; padding: 12px 16px; gap: 7px; }
-  .act-cta svg { width: 15px; height: 15px; }
-  .act-icon { width: 44px; height: 44px; }
-  .act-icon svg { width: 18px; height: 18px; }
-  .act-bar { gap: 7px; }
-}
-
-@media (max-width: 640px) {
-  /* Keep the anticipation description under the day count instead of squeezed beside it (some phone widths left room for both on one row). */
-  .anticipation-head { flex-direction: column; align-items: stretch; }
-  .anticipation-head p { flex: 0 1 auto; }
-}
-
-/*
- * DataRequestPage "tuto" flow: 3 step cards + the form/success section, laid out with named grid areas so
- * the form can move (mobile: right under step 1, so the user fills it before seeing steps 2-3) without
- * touching the DOM order desktop relies on (3 steps in a row, form below).
- */
-.tuto-flow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-areas: "step1 step2 step3" "form form form";
-  gap: clamp(10px, 1.8vw, 16px);
-}
-.tuto-step1 { grid-area: step1; }
-.tuto-step2 { grid-area: step2; }
-.tuto-step3 { grid-area: step3; }
-.tuto-form { grid-area: form; }
-
-@media (max-width: 640px) {
-  .tuto-flow {
-    grid-template-columns: 1fr;
-    grid-template-areas: "step1" "form" "step2" "step3";
-  }
-}
-
-/*
- * Page-open entrance for the "tuto" flow: hero then the flow's direct children (3 step cards, then the
- * form/success section) pop in staggered, reusing the same popIn keyframe + easing as the modals and the
- * mailOpen/sent reveals elsewhere in this file rather than a new animation style. An element that already
- * carries its own inline `animation` (the success section, on the form-to-success transition) overrides
- * this by cascade, so the stagger only ever plays once, on mount.
- */
-.tuto-hero { animation: popIn .5s cubic-bezier(.16,.84,.26,1) both; }
-.tuto-flow > * { animation: popIn .5s cubic-bezier(.16,.84,.26,1) both; animation-delay: .12s; }
-.tuto-flow > *:nth-child(2) { animation-delay: .18s; }
-.tuto-flow > *:nth-child(3) { animation-delay: .24s; }
-.tuto-flow > *:nth-child(4) { animation-delay: .3s; }
-
 @media (prefers-reduced-motion: reduce) {
-  .tuto-hero, .tuto-flow > * { animation: none !important; }
   .logo-intro { animation: none !important; }
-  /* Wrapped (useWrappedScroll): reveals, line drawing, bars and progress segments switch state instantly. */
-  [data-anim], [data-draw], [data-bar], [data-seg] { transition: none !important; }
+  /* Wrapped bars (reveal.ts) and the landing demo's progress segments switch state instantly. */
+  [data-bar], [data-seg] { transition: none !important; }
 }
 
 /* Text for screen readers only (e.g. the real value behind a rolling number, see Roll.tsx). */

@@ -1,43 +1,36 @@
-import { css } from '../../../lib/css'
-import { ScrollLine } from '../ScrollLine'
-import { SCREEN_LINES } from '../scrollLinePath'
+import type { TeaserCopy } from '../../../lib/wrapped'
+import { TicketSticker } from '../../Stickers'
+import { WStop } from '../parts'
 import { Roll } from '../Roll'
-import type { DisplayData } from '../../../lib/wrapped'
 
-export function Teaser({ d, index }: { d: DisplayData; index: number }) {
+// The departure's own line (phones): it enters from below the bottom edge and leaves past the right one.
+const LOOP = 'M40 330 C 55 230, 110 170, 165 185 C 228 202, 205 262, 162 248 C 112 232, 140 128, 205 108 C 250 94, 290 96, 360 52'
+
+/** Departure: the year (or the years) in big, and a ticket for the trip. */
+export function Teaser({ copy, accent, index }: { copy: TeaserCopy; accent: string; index: number }) {
   return (
-    <section
-      data-sec={index}
-      data-sec-id="teaser"
-      style={css(
-        `min-height: 100dvh; scroll-snap-align: start; background: #0E1219; display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2.6vh, 24px); padding: clamp(58px, 9vh, 96px) clamp(18px, 5vw, 80px) clamp(40px, 7vh, 72px); position: relative; overflow: hidden; isolation: isolate;`,
-      )}
-    >
-      <ScrollLine spec={SCREEN_LINES.teaser} draw={1} />
-      <div data-anim="up" style={css(`font-size: 14px; font-weight: 600; color: #8A93A6;`)}>
-        {'SNCF Wrapped — '}
-        {d.period}
+    <WStop index={index} accent={accent} className="w-depart">
+      <div className="pn-txt">
+        <div className="pn-eyebrow" data-item="">
+          {copy.eyebrow}
+        </div>
+        <div className="w-year" data-item="">
+          {copy.bigIsYear ? <Roll final={copy.big} cycle={[copy.big]} /> : <Roll final={copy.big} suspense />}
+          {copy.bigUnit && <small> {copy.bigUnit}</small>}
+        </div>
+        <h1 className="w-hero" data-item="">
+          {copy.title}
+        </h1>
+        <p className="w-lead" data-item="">
+          {copy.lead}
+        </p>
       </div>
-      <div
-        data-anim="up"
-        data-delay="120"
-        style={css(
-          `font-size: clamp(84px, 26vw, 250px); font-weight: 800; letter-spacing: -.07em; line-height: .82; color: #8DE8FD; color: var(--ac);`,
-        )}
-      >
-        <Roll final={d.years[0] ?? d.big} cycle={d.years} />
+      <div className="pn-vis">
+        <TicketSticker className="w-ticket" width={214} data={{ 'data-pop': '', 'data-fx': -60, 'data-fy': -70 }} {...copy.ticket} />
       </div>
-      <p
-        data-anim="up"
-        data-delay="280"
-        style={css(`margin: 0; font-size: clamp(20px, 3.4vw, 36px); line-height: 1.2; max-width: 22ch; font-weight: 700; letter-spacing: -.03em;`)}
-      >
-        Vous avez passé plus de temps sur les rails que vous ne le croyez.
-      </p>
-      <div data-anim="up" data-delay="440" style={css(`display: flex; align-items: center; gap: 10px; font-size: 13px; color: #8A93A6;`)}>
-        <span style={css(`animation: bob 1.8s ease-in-out infinite; display: inline-block;`)}>↓</span>
-        {' Faites défiler'}
-      </div>
-    </section>
+      <svg className="pn-loop w-loop" data-loop="" viewBox="0 0 300 280" aria-hidden="true">
+        <path d={LOOP} />
+      </svg>
+    </WStop>
   )
 }
