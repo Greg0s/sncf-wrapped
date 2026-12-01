@@ -86,10 +86,11 @@ export function TicketSticker({
       <text x="24" y="84" fill={INK} fontSize="10" fontWeight="600" opacity=".7">
         {sub}
       </text>
-      <text x="181" y="36" fill={INK} fontSize="8.5" fontWeight="700" textAnchor="middle" opacity=".7">
+      {/* The stub's free width runs from the dashed cut (x 152) to the notch (x 201): centred there, sized to fit. */}
+      <text x="176.5" y="36" fill={INK} fontSize="8.5" fontWeight="700" textAnchor="middle" opacity=".7">
         {countLabel}
       </text>
-      <text x="181" y="74" fill={INK} fontSize={count.length > 4 ? 16 : count.length > 3 ? 20 : 26} fontWeight="800" textAnchor="middle">
+      <text x="176.5" y="74" fill={INK} fontSize={count.length > 4 ? 14 : count.length > 3 ? 17 : count.length > 2 ? 21 : 26} fontWeight="800" textAnchor="middle">
         {count}
       </text>
     </Sticker>
