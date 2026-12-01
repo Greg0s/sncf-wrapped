@@ -7,7 +7,7 @@ import { FranceMap } from './FranceMap'
 /*
  * The shareable card, in its three formats. Laid out at its preview size (`w` × `h`) and exported at
  * 1080 px wide by Recap (html-to-image): every style here is inline or plain, so the export matches.
- * Its top band takes the period's accent; each heading takes the pastel of the screen it sums up.
+ * Its top band and its headings take the period's accent (one colour, as before the redesign).
  */
 
 export const FORMATS = [
@@ -18,16 +18,15 @@ export const FORMATS = [
 
 export type Format = (typeof FORMATS)[number]
 
-const HEADS = { cities: '#B5B5FE', routes: '#8DE8FD', km: '#7BBFFC', budget: '#E39BFD' }
 
-function Heading({ color, children, gap = 10 }: { color: string; children: string; gap?: number }) {
+function Heading({ children, gap = 10 }: { children: string; gap?: number }) {
   return (
     <div
       style={css(
-        `display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; margin-bottom: ${gap}px; color: ${color};`,
+        `display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; margin-bottom: ${gap}px; color: var(--ac);`,
       )}
     >
-      <span style={css(`width: 6px; height: 6px; border-radius: 50%; background: ${color}; flex: 0 0 auto;`)} />
+      <span style={css(`width: 6px; height: 6px; border-radius: 50%; background: var(--ac); flex: 0 0 auto;`)} />
       {children}
     </div>
   )
@@ -128,24 +127,24 @@ export function ShareCard({ view, format, cardRef, style }: { view: WrappedView;
       >
         <div style={css(`display: grid; ${cols} align-items: start;`)}>
           <div style={css(`min-width: 0;`)}>
-            <Heading color={HEADS.cities}>Top villes</Heading>
+            <Heading>Top villes</Heading>
             <Rows rows={cardCities} gap={story ? 9 : 7} />
           </div>
           <div style={css(`min-width: 0;`)}>
-            <Heading color={HEADS.routes}>Top trajets</Heading>
+            <Heading>Top trajets</Heading>
             <Rows rows={cardRoutes} gap={story ? 9 : 7} />
           </div>
         </div>
         {!square && (
           <div style={css(`display: grid; ${cols}`)}>
             <div style={css(`min-width: 0;`)}>
-              <Heading color={HEADS.km} gap={5}>
+              <Heading gap={5}>
                 Kilomètres
               </Heading>
               <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.cardKm}</div>
             </div>
             <div style={css(`min-width: 0;`)}>
-              <Heading color={HEADS.budget} gap={5}>
+              <Heading gap={5}>
                 Budget
               </Heading>
               <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.cardEur} €</div>

@@ -18,7 +18,7 @@ a:hover { color: #FFFFFF; border-bottom-color: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) {
   .logo-intro { animation: none !important; }
   /* Wrapped bars (reveal.ts) and the landing demo's progress segments switch state instantly. */
-  [data-bar], [data-seg] { transition: none !important; }
+  [data-bar] { transition: none !important; }
 }
 
 /* Text for screen readers only (e.g. the real value behind a rolling number, see Roll.tsx). */

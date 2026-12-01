@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { SectionMeta, WrappedView } from '../../lib/wrapped'
 import type { ImportPeriod } from '../landing/ImportModal'
 import { StopsLine } from '../landing/StopsLine'
@@ -19,9 +19,8 @@ const MAP_PLAY_DELAY_MS = 400
 
 /**
  * Wrapped: the screens are stops along a train line, like the landing (useStops, landing.css), with the
- * period's accent on the travelled line. Screens with no data are absent from `view.sections`. When the
- * visitor comes to rest on a stop, its numbers and bars play (reveal.ts) and the others reset; the map
- * plays only on its own stop.
+ * period's accent on the travelled line. Screens with no data are absent from `view.sections`. A stop's
+ * numbers and bars play (reveal.ts) as it opens; the map plays only once the visitor rests on its stop.
  */
 export function Wrapped({ view, accent, onBack, periods }: { view: WrappedView; accent: string; onBack: () => void; periods: ImportPeriod[] }) {
   const root = useRef<HTMLDivElement>(null)
@@ -32,14 +31,34 @@ export function Wrapped({ view, accent, onBack, periods }: { view: WrappedView; 
   const stops = useMemo(() => view.sections.map((s) => ({ name: s.name, accent: s.accent ?? accent })), [view.sections, accent])
   const last = stops.length - 1
 
+  // A stop's numbers and bars start as soon as it is open enough on the way there (onApproach), and the
+  // others reset once the visitor rests (onSettle): a stop only replays after it has been left.
+  const played = useRef(new Set<number>())
+  const play = (k: number) => {
+    if (played.current.has(k)) return
+    const panel = root.current?.querySelectorAll<HTMLElement>('[data-panel]')[k]
+    if (!panel) return
+    played.current.add(k)
+    playPanel(panel)
+  }
   const onSettle = (k: number) => {
     setSettled(k)
-    root.current?.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel, i) => (i === k ? playPanel(panel) : resetPanel(panel)))
+    root.current?.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel, i) => {
+      if (i === k || !played.current.has(i)) return
+      played.current.delete(i)
+      resetPanel(panel)
+    })
+    play(k)
     clearTimeout(mapTimer.current)
     if (view.sections[k]?.id === 'map') mapTimer.current = window.setTimeout(() => mapRef.current?.play(), MAP_PLAY_DELAY_MS)
     else mapRef.current?.stop()
   }
-  const controls = useStops(root, { stops, onSettle, paused: picker })
+  // Forget what played when the engine is torn down (StrictMode remount, new period): it settles again.
+  useEffect(() => {
+    const done = played.current
+    return () => done.clear()
+  }, [])
+  const controls = useStops(root, { stops, onSettle, onApproach: play, paused: picker })
   const closePicker = useCallback(() => setPicker(false), [])
 
   const section = (s: SectionMeta, i: number) => {

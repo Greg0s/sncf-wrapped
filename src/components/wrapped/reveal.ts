@@ -1,9 +1,9 @@
 import { REVEAL_SPEED as SP, prefersReducedMotion } from './animation'
 
 /*
- * What plays when the visitor comes to rest on a stop of the wrapped (Wrapped.tsx, from useStops'
- * onSettle): its numbers roll in and its bars grow; every other stop is reset, so coming back replays
- * them. Elements are identified by data-* attributes:
+ * What plays as a stop of the wrapped opens (Wrapped.tsx, from useStops' onApproach): its numbers roll
+ * in and its bars grow. Stops the visitor has left are reset once they rest elsewhere, so coming back
+ * replays them. Elements are identified by data-* attributes:
  *   data-roll + data-final                   number that counts up from zero to its final value
  *   data-roll-suspense = "true"              on data-roll, the slower, held-longer variant
  *   data-roll-cycle = "2023,2025,2026"       on data-roll, roll in with "le cran" — only the digits that
@@ -20,6 +20,9 @@ function groupThousands(n: number): string {
   return n.toLocaleString('fr-FR').replace(/[  ]/g, ' ')
 }
 
+// Fast at first, slowing into the final value: the zeros are gone at once, and the last digits tick into place.
+const easeOutQuart = (t: number) => 1 - (1 - t) ** 4
+
 /** Counts up from 0 to the number in `final` (its digits, ignoring separators) over `duration` ms. */
 function countUpTo(el: HTMLElement, final: string, duration: number, onDone?: () => void) {
   cancelAnimationFrame(rolling.get(el) ?? 0)
@@ -27,7 +30,7 @@ function countUpTo(el: HTMLElement, final: string, duration: number, onDone?: ()
   const t0 = performance.now()
   const step = (now: number) => {
     const p = Math.min(1, (now - t0) / duration)
-    el.textContent = p < 1 ? groupThousands(Math.round(target * p)) : final
+    el.textContent = p < 1 ? groupThousands(Math.round(target * easeOutQuart(p))) : final
     if (p < 1 && el.isConnected) rolling.set(el, requestAnimationFrame(step))
     else onDone?.()
   }

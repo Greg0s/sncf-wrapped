@@ -16,6 +16,37 @@ export function smoothstep(a: number, b: number, x: number): number {
 
 export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
+/** CSS-style `cubic-bezier(x1, y1, x2, y2)` timing function, solved for x by Newton then bisection. */
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+  const at = (a: number, b: number, t: number) => 3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t * t + t ** 3
+  const slope = (a: number, b: number, t: number) => 3 * a * (1 - t) ** 2 + 6 * (b - a) * (1 - t) * t + 3 * (1 - b) * t * t
+  return (x: number) => {
+    if (x <= 0) return 0
+    if (x >= 1) return 1
+    let t = x
+    for (let i = 0; i < 6; i++) {
+      const d = slope(x1, x2, t)
+      if (Math.abs(d) < 1e-6) break
+      t -= (at(x1, x2, t) - x) / d
+    }
+    if (t < 0 || t > 1 || Math.abs(at(x1, x2, t) - x) > 1e-4) {
+      let [lo, hi] = [0, 1]
+      for (let i = 0; i < 30; i++) {
+        t = (lo + hi) / 2
+        if (at(x1, x2, t) < x) lo = t
+        else hi = t
+      }
+    }
+    return at(y1, y2, t)
+  }
+}
+
+/**
+ * The ride between two stops: it pulls away briskly and spends most of its time gliding into the
+ * station, so the next stop is already on screen early and the landing feels soft.
+ */
+export const rideEase = cubicBezier(0.6, 0, 0.12, 1)
+
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 
 /** Linear mix of two `#RRGGBB` colours, as `rgb(r, g, b)`. */
@@ -91,8 +122,15 @@ export function itemProgress(open: number, n: number): number {
   return smoothstep(start, Math.min(1, start + 0.32), open)
 }
 
+/** How far (px) the n-th element still sits below its place: it rises, overshoots a hair, then settles. */
+export function itemLift(open: number, n: number, rise = 22): number {
+  const start = 0.5 + n * 0.08
+  const q = clamp((open - start) / (Math.min(1, start + 0.36) - start))
+  return q >= 1 ? 0 : rise * (1 - easeOutBack(q))
+}
+
 /** Ease-out that overshoots its target by ~10 % before settling (the sticker "pop"). */
-const easeOutBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2
+export const easeOutBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2
 
 /**
  * Entrance of the n-th sticker of a section that has opened by `open`: once the text has landed, it pops
@@ -103,6 +141,26 @@ export function popProgress(open: number, n: number): { t: number; scale: number
   const start = 0.66 + Math.min(n, 2) * 0.04
   const q = clamp((open - start) / 0.26)
   return { t: 1 - (1 - q) ** 3, scale: 0.2 + 0.8 * easeOutBack(q) }
+}
+
+/** How far a stop must be open before it counts as reached (its numbers start: Wrapped). */
+export const APPROACH_OPEN = 0.4
+
+/**
+ * The stop the visitor is arriving at, from the scroll position `p` and the one before it: the stop ahead
+ * once it is `APPROACH_OPEN` open, so what it shows can start before the ride ends. Moving back, the stop
+ * behind counts once the one above it has closed as much. At rest, the nearest stop.
+ */
+export function approachingStop(p: number, prev: number): number {
+  if (p > prev + 1e-4) {
+    const ahead = Math.ceil(p - 1e-6)
+    return ahead - p <= 1 - APPROACH_OPEN ? ahead : ahead - 1
+  }
+  if (p < prev - 1e-4) {
+    const behind = Math.floor(p + 1e-6)
+    return p - behind <= 1 - APPROACH_OPEN ? behind : behind + 1
+  }
+  return Math.round(p)
 }
 
 /**

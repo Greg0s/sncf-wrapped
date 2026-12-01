@@ -128,14 +128,19 @@
 /* ---------- terminus: the share card ---------- */
 .w-recap .pn-ct { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 .w-recap .pn-txt > .w-h2, .w-recap .pn-txt > .w-lead { display: none; }
-.w-formats { display: flex; gap: 8px; margin-top: 14px; }
-.w-formats button { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px; appearance: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--muted); background: transparent; border: 1.5px solid rgba(241, 244, 247, .22); transition: background .2s ease, border-color .2s ease, color .2s ease; }
-.w-formats button i { display: block; border: 1.5px solid currentColor; border-radius: 2px; }
-.w-formats button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--ink); }
-.w-formats button:focus-visible, .w-share-row button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
-.w-slot { flex: 1 1 auto; min-height: 0; margin-top: 14px; position: relative; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+.w-toggle-row { flex: none; display: flex; justify-content: center; width: 100%; margin-bottom: 16px; }
+.w-toggle { --pos: 0; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); width: min(100%, 340px); height: 50px; padding: 4px; border-radius: 999px; background: rgba(241, 244, 247, .07); box-shadow: inset 0 0 0 1.5px rgba(241, 244, 247, .14); }
+.w-toggle-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; background: var(--acc); box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--acc) 70%, transparent); transform: translateX(calc(var(--pos) * 100%)); transition: transform .42s cubic-bezier(.16, .84, .26, 1); }
+.w-slot.is-dragging .w-toggle-thumb { transition: none; }
+.w-toggle button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 999px; appearance: none; cursor: pointer; font: inherit; font-size: 15px; font-weight: 800; color: var(--muted); background: transparent; transition: color .25s ease; }
+.w-toggle button i { display: block; border: 1.7px solid currentColor; border-radius: 2px; }
+.w-toggle button[aria-checked="true"] { color: var(--ink); }
+.w-slot.is-dragging [data-fmt] { opacity: 1 !important; }
+.w-slot.is-dragging [data-shadow] { opacity: 0; }
+.w-toggle button:focus-visible, .w-share-row button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.w-slot { flex: 1 1 auto; min-height: 0; margin-top: 14px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .w-recap .pn-vis { flex: 1 1 auto; display: flex; }
-.w-share { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
+.w-share { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; padding-bottom: 26px; }
 .w-share .pn-endcta { margin: 0; }
 .w-share-row { display: flex; align-items: center; gap: 10px; }
 .w-dl { appearance: none; border: none; border-radius: 999px; height: 54px; padding: 0 30px; display: inline-flex; align-items: center; gap: 10px; font: inherit; font-weight: 800; font-size: 17px; letter-spacing: -.01em; background: var(--ac, #8DE8FD); color: var(--ink); cursor: pointer; box-shadow: 0 0 0 7px color-mix(in srgb, var(--ac, #8DE8FD) 16%, transparent); transition: transform .16s cubic-bezier(.23, 1, .32, 1), filter .2s ease, opacity .2s ease; }
@@ -143,12 +148,13 @@
 .w-dl svg, .w-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .w-icon { width: 46px; height: 46px; border-radius: 50%; border: none; appearance: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: rgba(241, 244, 247, .1); color: var(--fg); transition: background .2s ease, opacity .2s ease; }
 .w-dl:disabled, .w-icon:disabled { opacity: .7; cursor: progress; }
-.w-status { font-size: 12px; color: var(--label); min-height: 16px; }
+.w-dl-wrap { position: relative; display: flex; }
+.w-status { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 10px; font-size: 12px; color: var(--label); white-space: nowrap; }
 @media (hover: hover) {
   .w-dl:hover { filter: brightness(1.06); transform: translateY(-2px); }
   .w-icon:hover { background: rgba(241, 244, 247, .18); }
-  .w-formats button:hover { border-color: var(--fg); color: var(--fg); }
-  .w-formats button[aria-pressed="true"]:hover { color: var(--ink); }
+  .w-toggle button:hover { color: var(--fg); }
+  .w-toggle button[aria-checked="true"]:hover { color: var(--ink); }
 }
 
 /* ---------- desktop ---------- */
@@ -192,14 +198,15 @@
   .w-top button { padding: 0 18px 0 14px; }
   .w-top button span { display: inline; }
   .w-top svg { width: 16px; height: 16px; }
+  /* Terminus: the bar moves under the share card, so nothing sits on top of it. */
+  .wrapped[data-terminus] .w-top { top: auto; bottom: 26px; animation: popIn .4s cubic-bezier(.16, .84, .26, 1) both; }
 
-  .w-recap .pn-ct { padding-bottom: 60px; }
+  .w-recap .pn-ct { padding-bottom: 100px; }
   .w-recap .pn-txt > .w-h2, .w-recap .pn-txt > .w-lead { display: block; }
   .w-recap .pn-txt > .w-h2 { margin-top: 22px; }
   .w-recap .pn-vis { height: 100%; }
   .w-recap .pn-vis > * { width: 100%; }
   .w-slot { margin-top: 0; }
-  .w-formats { margin-top: 26px; }
   .w-share { align-items: flex-start; margin-top: 28px; }
 
 }
