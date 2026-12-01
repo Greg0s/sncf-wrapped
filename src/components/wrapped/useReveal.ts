@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, type MutableRefObject, type RefObject } from 'react'
+import { useLayoutEffect, type MutableRefObject, type RefObject } from 'react'
 import { REVEAL_SPEED as SP, prefersReducedMotion } from './animation'
 import { JUNCTION, laneX, lineStrokeWidth } from './scrollLinePath'
 
 /*
  * Reveal animations from the mockup (SNCF Wrapped v3), ported as-is: same durations, same curves,
  * same triggers (IntersectionObserver). Elements to animate are identified by data-* attributes:
- *   data-lanim / data-anim = "up" | "scale"  reveal (offset by data-delay, in ms)
+ *   data-anim = "up" | "scale"             reveal (offset by data-delay, in ms)
  *   data-roll + data-final                   number that counts up from zero to its final value
  *   data-roll-suspense = "true"              on data-roll, use the slower, held-longer variant
  *   data-roll-cycle = "2023,2025,2026"       on data-roll, roll in with "le cran" (mockup 3A) — only the
@@ -21,7 +21,7 @@ import { JUNCTION, laneX, lineStrokeWidth } from './scrollLinePath'
 
 function hide(el: HTMLElement) {
   const delay = Number(el.dataset.delay || 0) / 1000 / SP
-  const kind = el.dataset.anim || el.dataset.lanim
+  const kind = el.dataset.anim
   el.style.opacity = '0'
   el.style.willChange = 'opacity, transform'
   el.style.transform = kind === 'scale' ? 'scale(.97)' : 'translateY(24px)'
@@ -31,33 +31,6 @@ function hide(el: HTMLElement) {
 function show(el: HTMLElement) {
   el.style.opacity = '1'
   el.style.transform = 'none'
-}
-
-// The landing is prerendered at build time (scripts/prerender.tsx), where layout effects never run and
-// React warns about them: fall back to the (equally inert) useEffect there.
-const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
-
-/**
- * Landing: each [data-lanim] block appears once, when it enters the screen. Its hidden starting state is
- * also in global.css, for the prerendered HTML shown before this runs.
- */
-export function useLandingReveal(root: RefObject<HTMLElement | null>) {
-  useClientLayoutEffect(() => {
-    const elements = [...(root.current?.querySelectorAll<HTMLElement>('[data-lanim]') ?? [])]
-    elements.forEach(hide)
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue
-          show(e.target as HTMLElement)
-          io.unobserve(e.target)
-        }
-      },
-      { threshold: 0.15 },
-    )
-    elements.forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [root])
 }
 
 // Delay before recomputing the ant-line on resize (mockup: same debounce as buildAntLine's own resize handler).

@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { STOPS, arrival, itemProgress, mixHex, panelFrame, stationY } from './stops'
+
+const N = STOPS.length
+
+describe('stationY', () => {
+  it('is continuous where its pieces meet', () => {
+    for (const t of [0, 1]) expect(stationY(t - 1e-9, 120, 600, 16)).toBeCloseTo(stationY(t + 1e-9, 120, 600, 16), 4)
+  })
+  it('puts the current station at the top and the next one at the bottom', () => {
+    expect(stationY(0, 120, 600, 16)).toBe(120)
+    expect(stationY(1, 120, 600, 16)).toBe(600)
+  })
+})
+
+describe('panelFrame', () => {
+  it('shows only the current section when settled on a stop', () => {
+    for (let k = 0; k < N; k++) {
+      const visible = STOPS.map((_, i) => panelFrame(i, k).visible)
+      expect(visible.filter(Boolean)).toHaveLength(1)
+      expect(visible[k]).toBe(true)
+      const f = panelFrame(k, k)
+      expect(f).toMatchObject({ open: 1, depth: 0, bubble: null })
+    }
+  })
+  it('opens the next section and pushes back the current one in step with the scroll', () => {
+    const next = panelFrame(2, 1.5)
+    const current = panelFrame(1, 1.5)
+    expect(next.open).toBeCloseTo(0.5)
+    expect(next.bubble).toBeGreaterThan(0)
+    expect(current.depth).toBeCloseTo(0.5)
+  })
+  it('grows the bubble monotonically and fades its flat colour as it opens', () => {
+    let [radius, tint] = [-1, 2]
+    for (let p = 0; p <= 1; p += 0.05) {
+      const f = panelFrame(1, p)
+      expect(f.bubble!).toBeGreaterThanOrEqual(radius)
+      expect(f.tint).toBeLessThanOrEqual(tint)
+      ;[radius, tint] = [f.bubble!, f.tint]
+    }
+  })
+})
+
+describe('itemProgress', () => {
+  it('lands every element by the time the section is open', () => {
+    for (let n = 0; n < 8; n++) expect(itemProgress(1, n)).toBe(1)
+    expect(itemProgress(0.4, 0)).toBe(0)
+  })
+})
+
+describe('arrival', () => {
+  it('keeps the display before the terminus and the button at it', () => {
+    expect(arrival(N - 2, N)).toEqual({ display: 1, line: 0, button: 0 })
+    expect(arrival(N - 1, N)).toEqual({ display: 0, line: 1, button: 1 })
+  })
+  it('never shows the display and the button together', () => {
+    for (let p = N - 2; p <= N - 1; p += 0.01) {
+      const a = arrival(p, N)
+      expect(a.display * a.button).toBe(0)
+    }
+  })
+})
+
+describe('mixHex', () => {
+  it('returns each end colour at 0 and 1', () => {
+    expect(mixHex('#000000', '#FFFFFF', 0)).toBe('rgb(0, 0, 0)')
+    expect(mixHex('#000000', '#FFFFFF', 1)).toBe('rgb(255, 255, 255)')
+    expect(mixHex('#000000', '#FFFFFF', 0.5)).toBe('rgb(128, 128, 128)')
+  })
+})

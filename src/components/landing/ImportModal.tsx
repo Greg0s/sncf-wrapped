@@ -112,7 +112,7 @@ export function ImportModal({
                 >
                   ↓
                 </div>
-                <div style={css(`font-size: 17px; font-weight: 700; letter-spacing: -.02em;`)}>Déposez votre fichier ici</div>
+                <div style={css(`font-size: 17px; font-weight: 700; letter-spacing: -.02em;`)}>Dépose ton fichier ici</div>
                 <div style={css(`font-size: 13px; color: #8A93A6;`)}>CSV — 20 Mo max</div>
                 <label
                   htmlFor={inputId}
@@ -136,7 +136,7 @@ export function ImportModal({
               <p style={css(`margin: 0; font-size: 13px; line-height: 1.5; color: #8A93A6;`)}>
                 {state.status === 'reading'
                   ? `Lecture de ${state.fileName}…`
-                  : "Le fichier est lu dans votre navigateur. Il n'est ni envoyé, ni stocké."}
+                  : "Ton fichier est lu par ton navigateur. Il n’est ni envoyé, ni stocké."}
               </p>
               <div style={css(`height: 1px; background: rgba(241,244,247,.12); margin: 3px 0;`)} />
               <button
@@ -147,8 +147,8 @@ export function ImportModal({
                 )}
                 className="hv-outline"
               >
-                <span style={css(`font-size: 15px; font-weight: 700; letter-spacing: -.02em;`)}>Je n'ai rien</span>
-                <span style={css(`font-size: 13px; font-weight: 500; color: #AEB7C6;`)}>Voir comment récupérer mon historique</span>
+                <span style={css(`font-size: 15px; font-weight: 700; letter-spacing: -.02em;`)}>Pas encore de fichier ?</span>
+                <span style={css(`font-size: 13px; font-weight: 500; color: #AEB7C6;`)}>On t’explique comment l’obtenir</span>
               </button>
             </>
           )}

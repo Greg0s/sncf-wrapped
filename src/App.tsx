@@ -72,7 +72,7 @@ function Journey({ route }: { route: Route }) {
     try {
       result = await importSncfCsv(file)
     } catch {
-      if (id === request.current) setStatus({ status: 'error', message: "Une erreur est survenue à la lecture de ce fichier. Réessayez, ou vérifiez qu'il s'agit bien de l'export SNCF Connect." })
+      if (id === request.current) setStatus({ status: 'error', message: "Impossible de lire ce fichier. Réessaie, ou vérifie qu’il s’agit bien de l’export SNCF Connect." })
       return
     }
     if (id !== request.current) return

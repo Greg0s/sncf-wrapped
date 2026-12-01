@@ -1,26 +1,110 @@
-import { useRef, type ReactNode } from "react";
-import { css } from "../../lib/css";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { linkClick, pathOf } from "../../lib/routes";
 import { Logo } from "../Logo";
-import { PhoneMockup, PromoSection } from "./PhoneMockup";
-import { useLandingReveal } from "../wrapped/useReveal";
+import { LandingDemo } from "./LandingDemo";
+import { CoffeeSticker, SuitcaseSticker, TicketSticker } from "./Stickers";
+import { STOPS } from "./stops";
+import { useStops } from "./useStops";
+
+/*
+ * Landing: five "stops" along a train line, one full screen at a time (see stops.ts and useStops.ts for the
+ * motion, src/styles/landing.css for the layout). Phones get one column; from 761px wide, text on the left
+ * and a visual on the right. The terminus ends on the main action: the line runs on into "Voir mon récap".
+ * Prerendered at build time: nothing here reads the DOM while rendering.
+ */
 
 const BLURRED_ANSWERS = [
-  {
-    label: "Votre ville la plus visitée",
-    value: "Marseille",
-    color: "#8DE8FD",
-  },
-  { label: "Ce que le train vous a coûté", value: "2 438 €", color: "#E39BFD" },
-  { label: "Vos kilomètres parcourus", value: "31 144 km", color: "#7BBFFC" },
-  { label: "Votre trajet fétiche", value: "Nantes → Paris", color: "#B5B5FE" },
-  { label: "Le mois où vous avez craqué", value: "Juillet", color: "#8DE8FD" },
-  {
-    label: "Votre plus longue échappée",
-    value: "Paris → Nice",
-    color: "#E39BFD",
-  },
+  { label: "Ta ville refuge", value: "Marseille" },
+  { label: "Ce que t’a coûté le train", value: "2 438 €" },
+  { label: "Tes kilomètres", value: "31 144 km" },
+  { label: "Ton trajet fétiche", value: "Nantes → Paris" },
 ];
+
+const STEPS = [
+  { title: "Demande tes données", text: "On t’écrit le mail, tu n’as plus qu’à l’envoyer." },
+  { title: "Dépose le fichier", text: "Il ne quitte pas ton appareil. Promis." },
+  { title: "Savoure", text: "Une année, ou toute ta vie de voyageur." },
+];
+
+// Decorative loops (phones only): each enters from below the bottom edge and leaves past the right one,
+// so the line is never seen to stop.
+const LOOP_A =
+  "M40 330 C 55 230, 110 170, 165 185 C 228 202, 205 262, 162 248 C 112 232, 140 128, 205 108 C 250 94, 290 96, 360 52";
+const LOOP_B =
+  "M-20 300 C 40 250, 70 190, 140 196 C 205 202, 196 262, 150 254 C 100 244, 128 140, 196 118 C 246 102, 300 120, 360 70";
+
+function Loop({ d }: { d: string }) {
+  return (
+    <svg className="pn-loop" data-loop="" viewBox="0 0 300 280" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function Panel({ index, loop, sticker, children }: { index: number; loop?: string; sticker?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="pn" data-panel="" style={{ "--acc": STOPS[index].accent, zIndex: index + 1 } as CSSProperties}>
+      <div className="pn-tint" data-tint="" />
+      {loop && <Loop d={loop} />}
+      <div className="pn-ct">{children}</div>
+      {sticker}
+      <div className="pn-shade" data-shade="" />
+    </section>
+  );
+}
+
+/** Desktop hero visual: three screens of a wrapped, fanned out. */
+function CardFan() {
+  return (
+    <div className="fan" aria-hidden="true">
+      <div className="fan-card" style={{ "--c": "#E39BFD", left: 120, top: 30, rotate: "7deg" } as CSSProperties}>
+        <small>Ce que ça t’a coûté</small>
+        <b>
+          2 438<span>€</span>
+        </b>
+      </div>
+      <div className="fan-card" style={{ "--c": "#B5B5FE", left: 60, top: 70, rotate: "-4deg" } as CSSProperties}>
+        <small>Ta ville la plus visitée</small>
+        <b className="is-word">Marseille</b>
+      </div>
+      <div className="fan-card" style={{ "--c": "#8DE8FD", left: 0, top: 200, rotate: "-1deg" } as CSSProperties}>
+        <small>Distance parcourue</small>
+        <b>
+          31 144<span>km</span>
+        </b>
+        <p>Les trois quarts du tour de la Terre.</p>
+      </div>
+    </div>
+  );
+}
+
+/** Desktop terminus visual: where the file goes, and the server it never reaches. */
+function DataFlow() {
+  return (
+    <svg className="flow" viewBox="0 0 460 330" role="img" aria-label="Ton fichier va à ton navigateur, puis à ton récap. Jamais à un serveur.">
+      <path className="flow-line" d="M24 30 V 290" />
+      <path className="flow-never" d="M24 160 H 330" />
+      <circle cx="24" cy="30" r="9" />
+      <circle className="is-on" cx="24" cy="160" r="9" />
+      <circle cx="24" cy="290" r="9" />
+      <circle className="is-off" cx="350" cy="160" r="18" />
+      <path className="flow-cross" d="M343 153 l14 14 M357 153 l-14 14" />
+      <text x="54" y="37">Ton fichier</text>
+      <text x="54" y="147">Ton navigateur</text>
+      <text x="54" y="297">Ton récap</text>
+      <text className="is-off" x="350" y="208" textAnchor="middle">Un serveur</text>
+      <text className="is-sub" x="350" y="228" textAnchor="middle">jamais</text>
+    </svg>
+  );
+}
+
+function ArrowDown() {
+  return (
+    <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 5v14M6 13l6 6 6-6" />
+    </svg>
+  );
+}
 
 export function Landing({
   openData,
@@ -34,422 +118,181 @@ export function Landing({
   modal: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  useLandingReveal(root);
+  const [settled, setSettled] = useState(0);
+  useStops(root, { onSettle: setSettled, paused: Boolean(modal) });
+
   return (
-    <div
-      ref={root}
-      style={css(
-        `min-height: 100svh; background: #0E1219; padding: 0 clamp(12px, 3.5vw, 40px) clamp(24px, 5vw, 56px);`,
-      )}
-    >
-      <header
-        style={css(
-          `display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 4px; max-width: 1180px; margin: 0 auto;`,
-        )}
-      >
-        <div style={css(`display: flex; align-items: center; gap: 10px;`)}>
-          <Logo size={26} intro />
-          <span
-            style={css(
-              `font-weight: 700; font-size: 17px; letter-spacing: -.02em;`,
-            )}
-          >
-            SNCF Wrapped
-          </span>
-        </div>
-        <a
-          href={pathOf("data")}
-          onClick={linkClick(openData)}
-          style={css(
-            `font-family: 'Schibsted Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: #F1F4F7; background: #1B2130; border: none; border-radius: 999px; padding: 11px 18px; cursor: pointer; transition: background .2s ease; display: inline-block;`,
-          )}
-          className="hv-bg-262E40"
-        >
-          Obtenir mes données
-        </a>
-      </header>
-      <main
-        style={css(
-          `max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: clamp(12px, 2vw, 20px);`,
-        )}
-      >
-        <section
-          data-lanim="scale"
-          style={css(
-            `background: #1B2130; border-radius: 28px; padding: clamp(24px, 5vw, 56px); position: relative; overflow: hidden;`,
-          )}
-        >
-          <svg
-            viewBox="0 0 420 120"
-            preserveAspectRatio="none"
-            style={css(
-              `position: absolute; right: -6%; top: 6%; width: min(62%, 600px); height: auto; opacity: .55; pointer-events: none;`,
-            )}
-          >
-            <defs>
-              <linearGradient
-                id="hero-line-fade"
-                x1="0"
-                y1="0"
-                x2="60"
-                y2="0"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0" stopColor="#fff" stopOpacity="0" />
-                <stop offset="1" stopColor="#fff" stopOpacity="1" />
-              </linearGradient>
-              <mask
-                id="hero-line-fade-mask"
-                maskUnits="userSpaceOnUse"
-                x="0"
-                y="0"
-                width="420"
-                height="120"
-              >
-                <rect
-                  x="0"
-                  y="0"
-                  width="420"
-                  height="120"
-                  fill="url(#hero-line-fade)"
-                />
-              </mask>
-            </defs>
-            <path
-              d="M4 96 C 60 96, 74 40, 132 48 C 178 55, 172 104, 130 96 C 96 89, 108 38, 158 26 C 224 10, 268 66, 330 50 C 372 39, 392 22, 414 16"
-              fill="none"
-              stroke="#8DE8FD"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              mask="url(#hero-line-fade-mask)"
-              style={css(
-                `stroke-dasharray: 8 10; animation: dashy 3.4s linear infinite; stroke: var(--ac);`,
-              )}
-            />
-          </svg>
-          <PhoneMockup className="hero-promo-desktop" />
-          <div
-            style={css(
-              `position: relative; display: flex; flex-direction: column; gap: clamp(16px, 3vw, 24px); max-width: 720px;`,
-            )}
-          >
-            <div
-              style={css(
-                `font-size: 13px; font-weight: 600; letter-spacing: .04em; color: #8DE8FD; color: var(--ac);`,
-              )}
-            >
-              Rétrospective de vos trajets en train
+    <div className="stops" ref={root}>
+      <div className="stops-track" data-stops-track="" aria-hidden="true">
+        {STOPS.map((s) => (
+          <div key={s.name} className="stops-stop" />
+        ))}
+      </div>
+
+      <div className="stops-stage">
+        <Panel index={0} loop={LOOP_A} sticker={<TicketSticker />}>
+          <div className="pn-txt">
+            <div className="pn-eyebrow" data-item="">
+              <Logo size={22} intro />
+              SNCF Wrapped
             </div>
-            <h1
-              style={css(
-                `margin: 0; font-size: clamp(38px, 8.4vw, 92px); line-height: .94; letter-spacing: -.045em; font-weight: 800; max-width: 16ch; text-wrap: balance;`,
-              )}
-            >
-              Le palmarès de vos années de voyage
+            <h1 className="pn-title is-hero" data-item="">
+              Tes trajets ont des choses à te dire
             </h1>
-            <p
-              style={css(
-                `margin: 0; font-size: clamp(16px, 2vw, 20px); line-height: 1.5; color: #AEB7C6; max-width: 46ch;`,
-              )}
-            >
-              Retracez l'historique de vos trajets et découvrez vos habitudes
-              de voyage comme vous ne les avez jamais vues.
+            <p className="pn-lead" data-item="">
+              Tes kilomètres, tes villes, tes petites manies. Version récap.
             </p>
-            <div
-              style={css(
-                `display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px;`,
-              )}
-            >
-              <button
-                type="button"
-                onClick={openImport}
-                data-umami-event="start-import-hero"
-                style={css(
-                  `font-family: 'Schibsted Grotesk', sans-serif; font-size: 17px; font-weight: 700; color: #0E1219; background: #8DE8FD; border: none; border-radius: 999px; padding: 17px 30px; cursor: pointer; transition: transform .18s ease, filter .2s ease; background: var(--ac);`,
-                )}
-                className="hv-cta cta-import"
-              >
+            <div data-item="">
+              <button type="button" className="stops-btn" onClick={openImport} data-umami-event="start-import-hero">
                 Voir mon récap
               </button>
             </div>
+            <p className="pn-fine" data-item="">
+              Gratuit, sans compte, sans pub.
+            </p>
           </div>
-        </section>
-        <PromoSection className="hero-promo-mobile" />
-        <section
-          data-lanim="up"
-          style={css(
-            `background: #1B2130; border-radius: 28px; padding: clamp(24px, 4vw, 40px);`,
-          )}
-        >
-          <h2
-            style={css(
-              `margin: 0 0 6px; font-size: clamp(24px, 3.4vw, 32px); font-weight: 800; letter-spacing: -.035em; line-height: 1.08; max-width: 24ch;`,
-            )}
-          >
-            Votre historique connaît déjà les réponses.
-          </h2>
-          <p style={css(`margin: 0 0 24px; font-size: 15px; color: #AEB7C6;`)}>
-            Votre wrapped les dévoile une par une.
-          </p>
-          <div className="landing-answers">
-            {BLURRED_ANSWERS.map((row) => (
-              <div
-                key={row.label}
-                style={css(
-                  `display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #262E40;`,
-                )}
-              >
-                <span
-                  style={css(
-                    `width: 8px; height: 8px; border-radius: 50%; background: ${row.color}; flex: 0 0 auto;`,
-                  )}
-                />
-                <span
-                  style={css(
-                    `flex: 1 1 auto; font-size: 15px; font-weight: 500; color: #DCE3EC;`,
-                  )}
-                >
-                  {row.label}
-                </span>
-                <span
-                  style={css(
-                    `flex: 0 0 auto; font-size: 15px; font-weight: 700; color: ${row.color}; filter: blur(5px); user-select: none;`,
-                  )}
-                >
-                  {row.value}
-                </span>
+          <div className="pn-vis is-desktop" data-item="">
+            <CardFan />
+          </div>
+        </Panel>
+
+        <Panel index={1}>
+          <div className="pn-txt">
+            <div className="pn-eyebrow" data-item="">01 — Spoiler</div>
+            <h2 className="pn-title" data-item="">Ça ressemble à ça</h2>
+            <p className="pn-lead is-after is-note" data-item="">
+              Trajets inventés, évidemment
+            </p>
+          </div>
+          <div className="pn-vis" data-item="">
+            <LandingDemo active={settled === 1} />
+          </div>
+        </Panel>
+
+        <Panel index={2} loop={LOOP_B} sticker={<SuitcaseSticker />}>
+          <div className="pn-txt">
+            <div className="pn-eyebrow" data-item="">02 — Tes réponses</div>
+            <h2 className="pn-title" data-item="">Ton historique en sait long sur toi</h2>
+          </div>
+          <div className="pn-vis" data-item="">
+            <div className="blurlist">
+              {BLURRED_ANSWERS.map((row) => (
+                <div key={row.label}>
+                  <span>{row.label}</span>
+                  <span aria-hidden="true">{row.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Panel>
+
+        <Panel index={3} loop={LOOP_A} sticker={<CoffeeSticker />}>
+          <div className="pn-txt">
+            <div className="pn-eyebrow" data-item="">03 — Mode d’emploi</div>
+            <h2 className="pn-title" data-item="">Trois étapes, zéro prise de tête</h2>
+            <div className="is-after" data-item="">
+              <a className="stops-link" href={pathOf("data")} onClick={linkClick(openData)}>
+                Obtenir mes données
+                <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </a>
+            </div>
+          </div>
+          <div className="pn-vis" data-item="">
+            <ol className="route">
+              {STEPS.map((s, i) => (
+                <li key={s.title}>
+                  <span className="route-n" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <b>{s.title}</b>
+                    <span>{s.text}</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Panel>
+
+        <Panel index={4}>
+          <div className="pn-txt">
+            <div className="pn-eyebrow" data-item="">Terminus — Ton récap</div>
+            <h2 className="pn-title" data-item="">Tout le monde descend</h2>
+            <p className="pn-lead" data-item="">
+              Ton récap t’attend sur le quai. Ton fichier, lui, ne quitte jamais ton appareil.
+            </p>
+            <div data-item="">
+              <span className="stamp">100 % côté client</span>
+            </div>
+            {/* Not a staggered item: it appears last, when the line reaches it (useStops). */}
+            <div className="pn-endcta" data-endcta="">
+              <div className="pn-endcta-inner" data-endcta-inner="">
+                <button type="button" className="stops-btn is-big" onClick={openImport} data-umami-event="start-import-footer">
+                  Voir mon récap
+                  <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
               </div>
-            ))}
+            </div>
+            <p className="pn-credits" data-item="">
+              Projet non officiel, par{" "}
+              <a href="https://gregoiretinn.es" target="_blank" rel="noopener noreferrer">
+                Greg
+              </a>
+              . Contient des données SNCF Open Data (ODbL) et IGN Admin Express (Licence Ouverte / Etalab).{" "}
+              <a href={pathOf("legal")} onClick={linkClick(openLegal)}>
+                Mentions légales
+              </a>
+            </p>
           </div>
-          <div
-            style={css(
-              `display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 24px; padding-top: 22px; border-top: 1px solid #262E40;`,
-            )}
-          >
-            <span style={css(`font-size: 14px; color: #8A93A6;`)}>
-              Année par année, ou tout votre historique d'un coup.
+          <div className="pn-vis is-desktop" data-item="">
+            <DataFlow />
+          </div>
+        </Panel>
+
+        <svg className="stops-rings" aria-hidden="true">
+          {STOPS.map((s) => (
+            <circle key={s.name} data-ring="" r="0" stroke={s.accent} />
+          ))}
+        </svg>
+        <div className="stops-rail-done" data-rail-done="" />
+        <div className="stops-rail-todo" data-rail-todo="" />
+        <svg className="stops-endline" data-endline="" aria-hidden="true">
+          <path />
+        </svg>
+        {STOPS.map((s) => (
+          <span key={s.name} className="stops-dot" data-dot="" />
+        ))}
+        <div className="stops-names" aria-hidden="true">
+          {STOPS.map((s) => (
+            <span key={s.name} data-name="">
+              {s.name}
             </span>
-            <button
-              type="button"
-              onClick={openImport}
-              data-umami-event="start-import-footer"
-              style={css(
-                `font-family: 'Schibsted Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: #0E1219; background: #8DE8FD; border: none; border-radius: 999px; padding: 13px 22px; cursor: pointer; transition: transform .18s ease, filter .2s ease; background: var(--ac);`,
-              )}
-              className="hv-cta"
-            >
-              Voir mes réponses
-            </button>
-          </div>
-        </section>
-        <section
-          style={css(
-            `display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(12px, 2vw, 20px);`,
-          )}
-        >
-          <div
-            data-lanim="up"
-            style={css(
-              `background: #1B2130; border-radius: 24px; padding: clamp(20px, 3vw, 30px); display: flex; flex-direction: column; gap: 12px;`,
-            )}
-          >
-            <div
-              style={css(
-                `width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #8DE8FD; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-color: var(--ac);`,
-              )}
-            >
-              <span style={css(`color: #8DE8FD; color: var(--ac);`)}>1</span>
-            </div>
-            <h3
-              style={css(
-                `margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em;`,
-              )}
-            >
-              Demandez votre historique
-            </h3>
-            <p
-              style={css(
-                `margin: 0; font-size: 15px; line-height: 1.5; color: #AEB7C6;`,
-              )}
-            >
-              Une demande d'accès à vos données personnelles suffit. Vous
-              recevrez un fichier listant vos trajets.
-            </p>
-            <a
-              href={pathOf("data")}
-              onClick={linkClick(openData)}
-              style={css(
-                `align-self: flex-start; font-family: 'Schibsted Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: #8DE8FD; background: transparent; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; color: var(--ac);`,
-              )}
-            >
-              Faire la demande
-            </a>
-          </div>
-          <div
-            data-lanim="up"
-            data-delay="90"
-            style={css(
-              `background: #1B2130; border-radius: 24px; padding: clamp(20px, 3vw, 30px); display: flex; flex-direction: column; gap: 12px;`,
-            )}
-          >
-            <div
-              style={css(
-                `width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #8DE8FD; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-color: var(--ac);`,
-              )}
-            >
-              <span style={css(`color: #8DE8FD; color: var(--ac);`)}>2</span>
-            </div>
-            <h3
-              style={css(
-                `margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em;`,
-              )}
-            >
-              Déposez le fichier
-            </h3>
-            <p
-              style={css(
-                `margin: 0; font-size: 15px; line-height: 1.5; color: #AEB7C6;`,
-              )}
-            >
-              Il est lu sur place, par votre navigateur. Rien n'est téléversé,
-              aucun compte n'est créé.
-            </p>
-          </div>
-          <div
-            data-lanim="up"
-            data-delay="180"
-            style={css(
-              `background: #1B2130; border-radius: 24px; padding: clamp(20px, 3vw, 30px); display: flex; flex-direction: column; gap: 12px;`,
-            )}
-          >
-            <div
-              style={css(
-                `width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #8DE8FD; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; border-color: var(--ac);`,
-              )}
-            >
-              <span style={css(`color: #8DE8FD; color: var(--ac);`)}>3</span>
-            </div>
-            <h3
-              style={css(
-                `margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em;`,
-              )}
-            >
-              Découvrez votre wrapped
-            </h3>
-            <p
-              style={css(
-                `margin: 0; font-size: 15px; line-height: 1.5; color: #AEB7C6;`,
-              )}
-            >
-              Choisissez entre une année en particulier ou tout votre
-              historique.
-            </p>
-          </div>
-        </section>
-        <section
-          data-lanim="up"
-          style={css(
-            `background: #8DE8FD; color: #0E1219; border-radius: 28px; padding: clamp(22px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: clamp(18px, 3vw, 40px); align-items: center; position: relative; overflow: hidden; background: var(--ac);`,
-          )}
-        >
-          <svg
-            viewBox="0 0 300 90"
-            preserveAspectRatio="none"
-            style={css(
-              `position: absolute; right: -4%; bottom: -8%; width: min(54%, 340px); height: auto; opacity: .45; pointer-events: none;`,
-            )}
-          >
-            <path
-              d="M2 74 C 46 74, 58 30, 104 36 C 140 41, 136 78, 104 72 C 76 66, 88 26, 130 18 C 186 6, 224 52, 296 30"
-              fill="none"
-              stroke="#0E1219"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <div
-            style={css(
-              `width: 52px; height: 62px; flex: 0 0 auto; position: relative; animation: floaty 4.5s ease-in-out infinite;`,
-            )}
-          >
-            <div
-              style={css(
-                `position: absolute; left: 11px; top: 0; width: 30px; height: 30px; border: 3px solid #0E1219; border-radius: 50%;`,
-              )}
-            />
-            <div
-              style={css(
-                `position: absolute; left: 0; bottom: 3px; width: 52px; height: 39px; background: #0E1219; border-radius: 12px;`,
-              )}
-            />
-            <div
-              style={css(
-                `position: absolute; left: 23px; bottom: 16px; width: 6px; height: 13px; background: #8DE8FD; border-radius: 3px; background: var(--ac);`,
-              )}
-            />
-          </div>
-          <div
-            style={css(`flex: 1 1 280px; min-width: 0; position: relative;`)}
-          >
-            <h3
-              style={css(
-                `margin: 0 0 10px; font-size: clamp(20px, 3vw, 30px); font-weight: 800; letter-spacing: -.03em;`,
-              )}
-            >
-              Aucune de vos données n'est conservée ou analysée
-            </h3>
-            <p
-              style={css(
-                `margin: 0; font-size: 15px; line-height: 1.55; max-width: 62ch; opacity: .85;`,
-              )}
-            >
-              Le fichier ne quitte pas votre appareil. Les calculs tournent dans
-              le navigateur : pas de serveur, pas de compte, pas de traçage.
-              Vous fermez l'onglet, il ne reste rien.
-            </p>
-          </div>
-          <div
-            style={css(
-              `flex: 0 0 auto; font-size: 13px; font-weight: 700; border: 1.5px solid #0E1219; border-radius: 999px; padding: 10px 16px;`,
-            )}
-          >
-            100% côté client
-          </div>
-        </section>
-        <footer
-          style={css(
-            `display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 13px; color: #6C768A; padding: 8px 6px 0;`,
-          )}
-        >
-          <span>
-            Projet non officiel — par{" "}
-            <a
-              href="https://gregoiretinn.es"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={css(
-                `color: #6C768A; text-decoration: underline; border-bottom: none; transition: opacity .2s ease;`,
-              )}
-              className="hv-opacity-80"
-            >
-              Greg
-            </a>
+          ))}
+        </div>
+        <button type="button" className="stops-display" data-display="">
+          <span className="stops-display-ring" />
+          <span className="stops-display-rows">
+            <span className="stops-display-row" data-display-row="">
+              <span>
+                <small>Prochain arrêt</small>
+                <b>{STOPS[1].name}</b>
+              </span>
+              <ArrowDown />
+            </span>
+            <span className="stops-display-row" data-display-row="">
+              <span>
+                <small />
+                <b />
+              </span>
+              <ArrowDown />
+            </span>
           </span>
-          <span>
-            Contient des données SNCF Open Data (licence ODbL) et IGN Admin
-            Express (Licence Ouverte / Etalab)
-          </span>
-          <a
-            href={pathOf("legal")}
-            onClick={linkClick(openLegal)}
-            style={css(
-              `font-family: 'Schibsted Grotesk', sans-serif; font-size: 13px; color: #6C768A; background: transparent; border: none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;`,
-            )}
-          >
-            Mentions légales
-          </a>
-        </footer>
-      </main>
+        </button>
+      </div>
       {modal}
     </div>
   );
