@@ -42,7 +42,18 @@
 .pn:first-child { visibility: visible; }
 .pn-tint { position: absolute; inset: 0; background: var(--acc); opacity: .06; }
 .pn:not(:first-child) .pn-tint { opacity: 1; }
-.pn-shade { position: absolute; inset: 0; background: #000; opacity: 0; }
+.pn-shade { position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; }
+.pn-ct { z-index: 1; }
+
+/* Stickers (Stickers.tsx): behind the text, slightly askew. `rotate` rather than `transform`, which
+   useStops drives for their entrance. */
+.sticker { position: absolute; z-index: 0; height: auto; overflow: visible; pointer-events: none; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .45)); }
+.sticker-ticket { width: 188px; right: -22px; bottom: calc(118px + env(safe-area-inset-bottom, 0px)); rotate: -9deg; }
+.sticker-suitcase { width: 118px; right: 22px; bottom: calc(108px + env(safe-area-inset-bottom, 0px)); rotate: 8deg; }
+.sticker-coffee { width: 82px; right: 30px; bottom: calc(104px + env(safe-area-inset-bottom, 0px)); rotate: -7deg; }
+.sticker-steam path { animation: steam 2.6s ease-in-out infinite; }
+.sticker-steam path + path { animation-delay: -1.3s; }
+@keyframes steam { 0%, 100% { opacity: .2; translate: 0 4px; } 50% { opacity: 1; translate: 0 -3px; } }
 .pn-loop { position: absolute; right: -34px; bottom: -26px; width: 300px; height: 280px; overflow: visible; opacity: .5; }
 .pn-loop path { fill: none; stroke: var(--acc); stroke-width: 2.4; stroke-linecap: round; }
 
@@ -231,6 +242,9 @@
   .demo-ctl { width: 36px; height: 36px; right: 14px; bottom: 14px; }
   .demo-rail { margin: -4px -22px 2px; }
 
+  .sticker-ticket { width: 250px; right: auto; left: calc(50% + 40px); bottom: 9%; }
+  .sticker-suitcase { width: 150px; right: var(--side); bottom: auto; top: 13%; }
+  .sticker-coffee { width: 112px; right: calc(var(--side) + 24px); bottom: 12%; }
   .stops-names { display: block; position: absolute; left: 92px; top: 0; z-index: 50; }
   .stops-names span { position: absolute; left: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--label); }
   .stops-dot { width: 15px; height: 15px; }
@@ -280,7 +294,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .demo-train, .demo-rail::after { animation: none; }
+  .demo-train, .demo-rail::after, .sticker-steam path { animation: none; }
   .demo-screen { transition: opacity .2s linear; transform: none; }
 }
 

@@ -2,6 +2,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { linkClick, pathOf } from "../../lib/routes";
 import { Logo } from "../Logo";
 import { LandingDemo } from "./LandingDemo";
+import { CoffeeSticker, SuitcaseSticker, TicketSticker } from "./Stickers";
 import { STOPS } from "./stops";
 import { useStops } from "./useStops";
 
@@ -13,16 +14,16 @@ import { useStops } from "./useStops";
  */
 
 const BLURRED_ANSWERS = [
-  { label: "Ville la plus visitée", value: "Marseille" },
-  { label: "Budget train", value: "2 438 €" },
-  { label: "Kilomètres parcourus", value: "31 144 km" },
-  { label: "Trajet fétiche", value: "Nantes → Paris" },
+  { label: "Ta ville refuge", value: "Marseille" },
+  { label: "Ce que t’a coûté le train", value: "2 438 €" },
+  { label: "Tes kilomètres", value: "31 144 km" },
+  { label: "Ton trajet fétiche", value: "Nantes → Paris" },
 ];
 
 const STEPS = [
-  { title: "Demandez vos données", text: "Auprès de SNCF Connect." },
-  { title: "Déposez le fichier", text: "Lu sur place, jamais envoyé." },
-  { title: "Découvrez votre wrapped", text: "Par année ou depuis le début." },
+  { title: "Demande tes données", text: "On t’écrit le mail, tu n’as plus qu’à l’envoyer." },
+  { title: "Dépose le fichier", text: "Il ne quitte pas ton appareil. Promis." },
+  { title: "Savoure", text: "Une année, ou toute ta vie de voyageur." },
 ];
 
 // Decorative loops (phones only): each enters from below the bottom edge and leaves past the right one,
@@ -40,12 +41,13 @@ function Loop({ d }: { d: string }) {
   );
 }
 
-function Panel({ index, loop, children }: { index: number; loop?: string; children: ReactNode }) {
+function Panel({ index, loop, sticker, children }: { index: number; loop?: string; sticker?: ReactNode; children: ReactNode }) {
   return (
     <section className="pn" data-panel="" style={{ "--acc": STOPS[index].accent, zIndex: index + 1 } as CSSProperties}>
       <div className="pn-tint" data-tint="" />
       {loop && <Loop d={loop} />}
       <div className="pn-ct">{children}</div>
+      {sticker}
       <div className="pn-shade" data-shade="" />
     </section>
   );
@@ -56,13 +58,13 @@ function CardFan() {
   return (
     <div className="fan" aria-hidden="true">
       <div className="fan-card" style={{ "--c": "#E39BFD", left: 120, top: 30, rotate: "7deg" } as CSSProperties}>
-        <small>Ce que ça vous a coûté</small>
+        <small>Ce que ça t’a coûté</small>
         <b>
           2 438<span>€</span>
         </b>
       </div>
       <div className="fan-card" style={{ "--c": "#B5B5FE", left: 60, top: 70, rotate: "-4deg" } as CSSProperties}>
-        <small>Votre ville la plus visitée</small>
+        <small>Ta ville la plus visitée</small>
         <b className="is-word">Marseille</b>
       </div>
       <div className="fan-card" style={{ "--c": "#8DE8FD", left: 0, top: 200, rotate: "-1deg" } as CSSProperties}>
@@ -79,7 +81,7 @@ function CardFan() {
 /** Desktop terminus visual: where the file goes, and the server it never reaches. */
 function DataFlow() {
   return (
-    <svg className="flow" viewBox="0 0 460 330" role="img" aria-label="Votre fichier va à votre navigateur, puis à votre récap. Jamais à un serveur.">
+    <svg className="flow" viewBox="0 0 460 330" role="img" aria-label="Ton fichier va à ton navigateur, puis à ton récap. Jamais à un serveur.">
       <path className="flow-line" d="M24 30 V 290" />
       <path className="flow-never" d="M24 160 H 330" />
       <circle cx="24" cy="30" r="9" />
@@ -87,9 +89,9 @@ function DataFlow() {
       <circle cx="24" cy="290" r="9" />
       <circle className="is-off" cx="350" cy="160" r="18" />
       <path className="flow-cross" d="M343 153 l14 14 M357 153 l-14 14" />
-      <text x="54" y="37">Votre fichier</text>
-      <text x="54" y="147">Votre navigateur</text>
-      <text x="54" y="297">Votre récap</text>
+      <text x="54" y="37">Ton fichier</text>
+      <text x="54" y="147">Ton navigateur</text>
+      <text x="54" y="297">Ton récap</text>
       <text className="is-off" x="350" y="208" textAnchor="middle">Un serveur</text>
       <text className="is-sub" x="350" y="228" textAnchor="middle">jamais</text>
     </svg>
@@ -128,17 +130,17 @@ export function Landing({
       </div>
 
       <div className="stops-stage">
-        <Panel index={0} loop={LOOP_A}>
+        <Panel index={0} loop={LOOP_A} sticker={<TicketSticker />}>
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">
               <Logo size={22} intro />
               SNCF Wrapped
             </div>
             <h1 className="pn-title is-hero" data-item="">
-              Le palmarès de vos années de voyage
+              Tes trajets ont des choses à te dire
             </h1>
             <p className="pn-lead" data-item="">
-              Tous vos trajets SNCF, racontés comme jamais.
+              Tes kilomètres, tes villes, tes petites manies. Version récap.
             </p>
             <div data-item="">
               <button type="button" className="stops-btn" onClick={openImport} data-umami-event="start-import-hero">
@@ -146,7 +148,7 @@ export function Landing({
               </button>
             </div>
             <p className="pn-fine" data-item="">
-              Gratuit, sans compte.
+              Gratuit, sans compte, sans pub.
             </p>
           </div>
           <div className="pn-vis is-desktop" data-item="">
@@ -156,10 +158,10 @@ export function Landing({
 
         <Panel index={1}>
           <div className="pn-txt">
-            <div className="pn-eyebrow" data-item="">01 — Aperçu</div>
-            <h2 className="pn-title" data-item="">Vos voyages, en grand</h2>
+            <div className="pn-eyebrow" data-item="">01 — Spoiler</div>
+            <h2 className="pn-title" data-item="">Ça ressemble à ça</h2>
             <p className="pn-lead is-after is-note" data-item="">
-              Exemple fictif
+              Trajets inventés, évidemment
             </p>
           </div>
           <div className="pn-vis" data-item="">
@@ -167,10 +169,10 @@ export function Landing({
           </div>
         </Panel>
 
-        <Panel index={2} loop={LOOP_B}>
+        <Panel index={2} loop={LOOP_B} sticker={<SuitcaseSticker />}>
           <div className="pn-txt">
-            <div className="pn-eyebrow" data-item="">02 — Vos réponses</div>
-            <h2 className="pn-title" data-item="">Votre historique connaît déjà les réponses</h2>
+            <div className="pn-eyebrow" data-item="">02 — Tes réponses</div>
+            <h2 className="pn-title" data-item="">Ton historique en sait long sur toi</h2>
           </div>
           <div className="pn-vis" data-item="">
             <div className="blurlist">
@@ -184,10 +186,10 @@ export function Landing({
           </div>
         </Panel>
 
-        <Panel index={3} loop={LOOP_A}>
+        <Panel index={3} loop={LOOP_A} sticker={<CoffeeSticker />}>
           <div className="pn-txt">
             <div className="pn-eyebrow" data-item="">03 — Mode d’emploi</div>
-            <h2 className="pn-title" data-item="">En trois gestes</h2>
+            <h2 className="pn-title" data-item="">Trois étapes, zéro prise de tête</h2>
             <div className="is-after" data-item="">
               <a className="stops-link" href={pathOf("data")} onClick={linkClick(openData)}>
                 Obtenir mes données
@@ -216,10 +218,10 @@ export function Landing({
 
         <Panel index={4}>
           <div className="pn-txt">
-            <div className="pn-eyebrow" data-item="">Terminus — Votre récap</div>
-            <h2 className="pn-title" data-item="">Votre récap vous attend</h2>
+            <div className="pn-eyebrow" data-item="">Terminus — Ton récap</div>
+            <h2 className="pn-title" data-item="">Tout le monde descend</h2>
             <p className="pn-lead" data-item="">
-              Rien ne quitte votre appareil.
+              Ton récap t’attend sur le quai. Ton fichier, lui, ne quitte jamais ton appareil.
             </p>
             <div data-item="">
               <span className="stamp">100 % côté client</span>

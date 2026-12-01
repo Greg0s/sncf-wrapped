@@ -170,13 +170,13 @@ export function LandingDemo({ active }: { active: boolean }) {
         </div>
       </div>
       <div className="demo-screen" data-screen="" aria-hidden="true">
-        <div className="demo-label">02 — Ce que ça vous a coûté</div>
+        <div className="demo-label">02 — Ce que ça t’a coûté</div>
         <div className="demo-card" style={{ '--c': '#E39BFD' } as CSSProperties}>
           <div className="demo-num">
             <span data-to="2438">2 438</span>
             <small>€</small>
           </div>
-          <p>Dont 312 € en juillet, votre mois le plus chargé.</p>
+          <p>Dont 312 € en juillet. Les vacances, sans doute.</p>
           <div className="demo-months">
             {MONTHS.map((h, i) => (
               <i key={i} data-h={h} className={h === 1 ? 'is-peak' : undefined} />
@@ -190,9 +190,9 @@ export function LandingDemo({ active }: { active: boolean }) {
         </div>
       </div>
       <div className="demo-screen" data-screen="" aria-hidden="true">
-        <div className="demo-label">03 — Vos destinations</div>
+        <div className="demo-label">03 — Tes destinations</div>
         <div className="demo-card" style={{ '--c': '#B5B5FE' } as CSSProperties}>
-          <span className="demo-kicker">Votre ville la plus visitée</span>
+          <span className="demo-kicker">Ta ville la plus visitée</span>
           <div className="demo-num">
             {'Marseille'.split('').map((c, i) => (
               <span key={i} data-letter="" className="demo-letter">

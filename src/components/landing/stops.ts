@@ -30,10 +30,10 @@ export const DIM = '#6C768A'
 /** The stops, in order. `name` is what the "next stop" display and the desktop line labels show. */
 export const STOPS = [
   { name: 'Départ', accent: '#8DE8FD' },
-  { name: 'Aperçu', accent: '#B5B5FE' },
-  { name: 'Vos réponses', accent: '#E39BFD' },
+  { name: 'Spoiler', accent: '#B5B5FE' },
+  { name: 'Tes réponses', accent: '#E39BFD' },
   { name: 'Mode d’emploi', accent: '#7BBFFC' },
-  { name: 'Votre récap', accent: '#8DE8FD' },
+  { name: 'Ton récap', accent: '#8DE8FD' },
 ] as const
 
 /** Share of the station's pastel that stays in a section's background once it has fully opened. */
