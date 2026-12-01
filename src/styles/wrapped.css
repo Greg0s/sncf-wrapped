@@ -205,9 +205,7 @@
   .w-recap .pn-vis { height: 100%; }
   .w-recap .pn-vis > * { width: 100%; }
   .w-slot { margin-top: 0; }
-  .w-share { margin-top: 26px; padding-bottom: 0; }
-  /* Desktop: everything about the card sits under it (format toggle, then download and share). */
-  .w-toggle-row { order: 2; margin: 18px 0 0; }
+  .w-share { align-items: flex-start; margin-top: 28px; }
 
 }
 
