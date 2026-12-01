@@ -6,7 +6,9 @@
 
 🔗 **[sncfwrapped.mintymoon.app](https://sncfwrapped.mintymoon.app/)**
 
-Your year on the rails, Wrapped-style: import your SNCF Connect personal data export and discover your kilometers, your budget, your cities, your routes and how you book, screen by screen, with a shareable card.
+![SNCF Wrapped: “Tes trajets ont des choses à te dire” (your trips have things to tell you)](public/og.png)
+
+Your year on the rails, Wrapped-style: import your SNCF Connect personal data export and discover your kilometers, your budget, your cities, your routes and how you book, stop by stop along a train line, all the way to the terminus: a shareable card.
 
 > Personal project, unofficial: not affiliated with SNCF.
 
@@ -16,7 +18,7 @@ Your year on the rails, Wrapped-style: import your SNCF Connect personal data ex
 
 ## Getting your data
 
-SNCF Connect doesn't offer a one-click export. GDPR lets you request your data: an email to the data protection officer is enough, and the reply arrives within a month. The site includes a page that drafts the message ("Obtenir les données").
+SNCF Connect doesn't offer a one-click export. GDPR lets you request your data: an email to the data protection officer is enough, and the reply arrives within a month. The site includes a page that drafts the message ("Récupère tes données de voyage").
 
 ## What the file contains (and doesn't)
 
@@ -39,6 +41,7 @@ The site is served at <http://localhost:5173/>. Add `?debug` to the address for 
 | `npm test` | Tests only (including hundreds of random exports: `FUZZ_SEEDS=2500 npm test -- invariants`) |
 | `npm run sample -- out.csv --profile tiny` | Generates a **fictional** test export (profiles: `lyon`, `regional`, `regional-outlier`, `tiny`, `minimal`, `single`, `foreign`, `international`, `corsica`, `roundtrips`, `huge`) |
 | `npm run inspect -- out.csv` | Prints to the console what the app computes for an export |
+| `npm run og` | Regenerates `public/og.png` (link preview) from the landing, with the site running (`npm run dev`) |
 
 **Never add a real export to the repo**: it contains your identity, address and phone number. `*.csv` files are git-ignored, and must also never be placed in `public/` (this folder is copied into the deployed site).
 
