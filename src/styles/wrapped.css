@@ -198,8 +198,10 @@
   .w-top button { padding: 0 18px 0 14px; }
   .w-top button span { display: inline; }
   .w-top svg { width: 16px; height: 16px; }
+  /* Terminus: the bar moves under the share card, so nothing sits on top of it. */
+  .wrapped[data-terminus] .w-top { top: auto; bottom: 26px; animation: popIn .4s cubic-bezier(.16, .84, .26, 1) both; }
 
-  .w-recap .pn-ct { padding-bottom: 60px; }
+  .w-recap .pn-ct { padding-bottom: 100px; }
   .w-recap .pn-txt > .w-h2, .w-recap .pn-txt > .w-lead { display: block; }
   .w-recap .pn-txt > .w-h2 { margin-top: 22px; }
   .w-recap .pn-vis { height: 100%; }
