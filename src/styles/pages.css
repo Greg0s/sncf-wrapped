@@ -7,8 +7,9 @@
 /* ---------- bottom sheet (dialog on desktop) ---------- */
 .sheet-veil { position: fixed; inset: 0; z-index: 90; background: rgba(9, 12, 18, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; animation: veilIn .22s ease both; }
 .sheet { position: relative; width: 100%; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(120% 50% at 0% 0%, color-mix(in srgb, var(--ac, #8DE8FD) 12%, transparent), transparent 60%), #161C29; border-radius: 28px 28px 0 0; padding: 26px 20px calc(28px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .8); animation: sheetUp .38s cubic-bezier(.16, .84, .26, 1) both; }
-.sheet::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(241, 244, 247, .2); }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-grip { position: absolute; top: 0; left: 50%; width: 120px; height: 26px; margin-left: -60px; cursor: grab; touch-action: none; }
+.sheet-grip::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(241, 244, 247, .28); }
+.sheet-head { touch-action: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-head h2 { margin: 0; font-size: 24px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em; }
 .sheet-close { width: 44px; height: 44px; flex: none; border-radius: 50%; border: none; appearance: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background: rgba(241, 244, 247, .08); color: #F1F4F7; }
 .sheet-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
@@ -197,7 +198,7 @@
   .sheet-veil { align-items: center; padding: 40px; }
   .sheet { max-width: 440px; border-radius: 28px; padding: 26px 20px 28px; animation: popIn .28s cubic-bezier(.16, .84, .26, 1) both; }
   .sheet.is-import { max-width: 480px; }
-  .sheet::before { display: none; }
+  .sheet-grip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent, type KeyboardEvent } from 'react'
+import { SheetGrip } from './SheetGrip'
 
 export interface ImportPeriod {
   label: string
@@ -113,6 +114,7 @@ export function ImportModal({ state, periods, onFile: pick, onClose: close, onRe
   return (
     <div className="sheet-veil" onClick={close}>
       <section className="sheet is-import" ref={sheet} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(e) => e.stopPropagation()}>
+        <SheetGrip sheet={sheet} onClose={close} />
         <div className="sheet-head">
           <h2 id={titleId}>Importe ton historique</h2>
           <button type="button" className="sheet-close" onClick={close} aria-label="Fermer">

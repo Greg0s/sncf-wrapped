@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { PeriodList, type ImportPeriod } from '../landing/ImportModal'
+import { SheetGrip } from '../landing/SheetGrip'
 
 /** "Changer de période": the periods of the same import, as stations on a short line. */
 export function PeriodSheet({ periods, onClose }: { periods: ImportPeriod[]; onClose: () => void }) {
@@ -13,6 +14,7 @@ export function PeriodSheet({ periods, onClose }: { periods: ImportPeriod[]; onC
   return (
     <div className="sheet-veil" onClick={onClose}>
       <div className="sheet" ref={sheet} role="dialog" aria-modal="true" aria-labelledby="period-title" onClick={(e) => e.stopPropagation()}>
+        <SheetGrip sheet={sheet} onClose={onClose} />
         <div className="sheet-head">
           <h2 id="period-title">Changer de période</h2>
           <button type="button" className="sheet-close" onClick={onClose} aria-label="Fermer">
