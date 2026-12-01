@@ -188,12 +188,14 @@ interface Box {
   x1: number
   y1: number
 }
-const CHAR_WIDTH = 6 // average character width at 11px, weight 600 (approximation)
+/** City names' size, in map units at full frame (11 was too small to read on a phone). */
+const LABEL_SIZE = 13
+const CHAR_WIDTH = (6 / 11) * LABEL_SIZE // average character width, weight 600 (approximation)
 const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0
 
 function labelBox(name: string, x: number, y: number, anchor: Anchor, k: number): Box {
   const w = name.length * CHAR_WIDTH * k
-  const h = 11 * k
+  const h = LABEL_SIZE * k
   const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'start' ? x : x - w
   return { x0, x1: x0 + w, y0: y - h * 0.85, y1: y + h * 0.25 }
 }
@@ -326,7 +328,7 @@ function placeLabels(cities: Omit<MapCity, 'label'>[], frame: Frame): Map<string
   for (const c of ordered) {
     const options: Record<string, { x: number; y: number; anchor: Anchor }> = {
       above: { x: c.x, y: c.y - 8 * k, anchor: 'middle' },
-      below: { x: c.x, y: c.y + 16 * k, anchor: 'middle' },
+      below: { x: c.x, y: c.y + (5 + LABEL_SIZE) * k, anchor: 'middle' },
       right: { x: c.x + 9 * k, y: c.y + 4 * k, anchor: 'start' },
       left: { x: c.x - 9 * k, y: c.y + 4 * k, anchor: 'end' },
     }
@@ -521,7 +523,7 @@ export function evaluateMap(model: MapModel, progress: number): MapState {
       x: c.label.x,
       y: c.label.y,
       anchor: c.label.anchor,
-      fontSize: 11 * k,
+      fontSize: LABEL_SIZE * k,
       o: c.label.hidden || !seen(c) ? 0 : active(c) || c.isHub ? 1 : 0.55,
     })),
     recentTrips: model.log
