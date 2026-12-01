@@ -293,12 +293,15 @@ export function CalendarSticker({ label, ...props }: StickerProps & { label: str
 /** An envelope with a note sticking out (the data-request page). */
 export function EnvelopeSticker(props: StickerProps) {
   return (
-    <Sticker viewBox={[140, 110]} {...props}>
-      <rect x="8" y="22" width="124" height="84" rx="8" fill={LAVENDER} stroke={INK} strokeWidth="3" />
-      <path d="M10 28 L70 70 L130 28" fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M10 102 L54 62 M130 102 L86 62" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="92" y="4" width="34" height="40" rx="3" fill={CYAN} stroke={INK} strokeWidth="2.4" transform="rotate(10 109 24)" />
-      <path d="M100 20 H118 M100 28 H114" stroke={INK} strokeWidth="2" strokeLinecap="round" transform="rotate(10 109 24)" />
+    <Sticker viewBox={[140, 118]} {...props}>
+      {/* Shifted down: the tilted note's corner (and its white edge) would otherwise poke out of the top. */}
+      <g transform="translate(0 8)">
+        <rect x="8" y="22" width="124" height="84" rx="8" fill={LAVENDER} stroke={INK} strokeWidth="3" />
+        <path d="M10 28 L70 70 L130 28" fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M10 102 L54 62 M130 102 L86 62" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
+        <rect x="92" y="4" width="34" height="40" rx="3" fill={CYAN} stroke={INK} strokeWidth="2.4" transform="rotate(10 109 24)" />
+        <path d="M100 20 H118 M100 28 H114" stroke={INK} strokeWidth="2" strokeLinecap="round" transform="rotate(10 109 24)" />
+      </g>
     </Sticker>
   )
 }
