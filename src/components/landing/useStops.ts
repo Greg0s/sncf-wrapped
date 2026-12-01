@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { DIM, INK, REST_TINT, arrival, clamp, easeInOutCubic, itemProgress, mixHex, panelFrame, popProgress, smoothstep, stationY, type Stop } from './stops'
+import { DIM, INK, REST_TINT, approachingStop, arrival, clamp, easeInOutCubic, itemProgress, mixHex, panelFrame, popProgress, smoothstep, stationY, type Stop } from './stops'
 
 /*
  * Drives a page of stops (see stops.ts): the landing, and the wrapped itself. The page doesn't scroll: an invisible track of N full-screen,
@@ -50,19 +50,27 @@ export interface StopsControls {
 /**
  * `stops` gives the names and pastels of the stops, in the order of the `[data-panel]` sections. Their
  * count is read when the page mounts: a page with other stops is a new page (remount it).
- * `onSettle(k)` runs when the visitor comes to rest on stop k. `paused` hands the wheel and the keyboard
- * back to the page (a dialog is open).
+ * `onSettle(k)` runs when the visitor comes to rest on stop k; `onApproach(k)`, earlier, once stop k is
+ * open enough on the way there (`approachingStop`). `paused` hands the wheel and the keyboard back to the
+ * page (a dialog is open).
  */
 export function useStops(
   rootRef: RefObject<HTMLElement | null>,
-  { stops, onSettle, paused }: { stops: readonly Stop[]; onSettle: (stop: number) => void; paused: boolean },
+  {
+    stops,
+    onSettle,
+    onApproach,
+    paused,
+  }: { stops: readonly Stop[]; onSettle: (stop: number) => void; onApproach?: (stop: number) => void; paused: boolean },
 ): RefObject<StopsControls> {
   const settleRef = useRef(onSettle)
+  const approachRef = useRef(onApproach)
   const pausedRef = useRef(paused)
   const stopsRef = useRef(stops)
   const controls = useRef<StopsControls>({ goTo: () => {} })
   useEffect(() => {
     settleRef.current = onSettle
+    approachRef.current = onApproach
     pausedRef.current = paused
     stopsRef.current = stops
   })
@@ -131,8 +139,16 @@ export function useStops(
       row.querySelector('b')!.textContent = l.name
     }
 
+    let lastP = 0
+    let approached = 0
     function render() {
       const p = progress()
+      const near = approachingStop(p, lastP)
+      lastP = p
+      if (near !== approached) {
+        approached = near
+        approachRef.current?.(near)
+      }
       const { x, top, bottom, gap, W, H } = L
       root!.style.setProperty('--ya', `${top}px`)
       railDone.style.height = `${top}px`

@@ -70,8 +70,6 @@ export interface TeaserCopy {
   /** The big number: the year, or the number of years ("4" + " ans"). */
   big: string
   bigUnit: string | null
-  /** Roll the year in, digit by digit, rather than counting up. */
-  bigIsYear: boolean
   title: string
   lead: string
   ticket: { kind: string; title: string; sub: string; countLabel: string; count: string }
@@ -168,7 +166,6 @@ function teaserCopy(s: WrappedStats): TeaserCopy {
       eyebrow: `SNCF Wrapped · De ${first} à ${last}`,
       big: String(span),
       bigUnit: 'ans',
-      bigIsYear: false,
       title: 'Tes années sur les rails',
       lead: `${trips}, de ${first} à ${last}. Ça en fait, des quais. On rembobine ?`,
       ticket: { ...ticket, title: `TES ${span} ANS`, sub: `${first} → ${last}` },
@@ -181,7 +178,6 @@ function teaserCopy(s: WrappedStats): TeaserCopy {
     eyebrow: `SNCF Wrapped · Édition ${year}`,
     big: String(year),
     bigUnit: null,
-    bigIsYear: true,
     title: 'Ton année sur les rails',
     lead:
       n >= 10

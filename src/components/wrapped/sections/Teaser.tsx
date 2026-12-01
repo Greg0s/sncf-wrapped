@@ -15,7 +15,8 @@ export function Teaser({ copy, accent, index }: { copy: TeaserCopy; accent: stri
           {copy.eyebrow}
         </div>
         <div className="w-year" data-item="">
-          {copy.bigIsYear ? <Roll final={copy.big} cycle={[copy.big]} /> : <Roll final={copy.big} suspense />}
+          {/* The year, or the number of years, rolls in digit by digit ("le cran"). */}
+          <Roll final={copy.big} cycle={[copy.big]} />
           {copy.bigUnit && <small> {copy.bigUnit}</small>}
         </div>
         <h1 className="w-hero" data-item="">

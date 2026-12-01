@@ -115,7 +115,7 @@ export function Landing({
   useStops(root, { stops: STOPS, onSettle: setSettled, paused: Boolean(modal) });
 
   return (
-    <div className="stops" ref={root}>
+    <div className="stops is-landing" ref={root}>
       <div className="stops-track" data-stops-track="" aria-hidden="true">
         {STOPS.map((s) => (
           <div key={s.name} className="stops-stop" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { STOPS, arrival, itemProgress, mixHex, panelFrame, popProgress, stationY } from './stops'
+import { STOPS, approachingStop, arrival, itemProgress, mixHex, panelFrame, popProgress, stationY } from './stops'
 
 const N = STOPS.length
 
@@ -82,5 +82,21 @@ describe('popProgress', () => {
     const peak = Math.max(...Array.from({ length: 101 }, (_, i) => popProgress(i / 100, 0).scale))
     expect(peak).toBeGreaterThan(1.02)
     expect(peak).toBeLessThan(1.15)
+  })
+})
+
+describe('approachingStop', () => {
+  it('reaches the stop ahead once it is open enough, before the ride ends', () => {
+    expect(approachingStop(0.3, 0.2)).toBe(0) // the next stop has barely started opening
+    expect(approachingStop(0.45, 0.4)).toBe(1)
+    expect(approachingStop(2.5, 2.4)).toBe(3)
+  })
+  it('works the same way going back', () => {
+    expect(approachingStop(2.7, 2.8)).toBe(3)
+    expect(approachingStop(2.55, 2.6)).toBe(2)
+  })
+  it('at rest, is the nearest stop', () => {
+    expect(approachingStop(2, 2)).toBe(2)
+    expect(approachingStop(1.4, 1.4)).toBe(1)
   })
 })

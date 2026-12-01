@@ -105,6 +105,26 @@ export function popProgress(open: number, n: number): { t: number; scale: number
   return { t: 1 - (1 - q) ** 3, scale: 0.2 + 0.8 * easeOutBack(q) }
 }
 
+/** How far a stop must be open before it counts as reached (its numbers start: Wrapped). */
+export const APPROACH_OPEN = 0.4
+
+/**
+ * The stop the visitor is arriving at, from the scroll position `p` and the one before it: the stop ahead
+ * once it is `APPROACH_OPEN` open, so what it shows can start before the ride ends. Moving back, the stop
+ * behind counts once the one above it has closed as much. At rest, the nearest stop.
+ */
+export function approachingStop(p: number, prev: number): number {
+  if (p > prev + 1e-4) {
+    const ahead = Math.ceil(p - 1e-6)
+    return ahead - p <= 1 - APPROACH_OPEN ? ahead : ahead - 1
+  }
+  if (p < prev - 1e-4) {
+    const behind = Math.floor(p + 1e-6)
+    return p - behind <= 1 - APPROACH_OPEN ? behind : behind + 1
+  }
+  return Math.round(p)
+}
+
 /**
  * Arrival at the terminus, from 0 (settled on the stop before it) to 1 (settled on it). The "next stop"
  * display leaves first, then the line runs on to the main button, which appears last.

@@ -144,7 +144,7 @@ describe('buildWrappedView — scénario complet', () => {
   })
 
   it('remplit le départ', () => {
-    expect(view.teaser).toMatchObject({ big: '2026', bigUnit: null, bigIsYear: true, title: 'Ton année sur les rails' })
+    expect(view.teaser).toMatchObject({ big: '2026', bigUnit: null, title: 'Ton année sur les rails' })
     expect(view.teaser.ticket).toMatchObject({ kind: 'ALLER-RETOUR', title: 'TON ANNÉE', count: '8', sub: 'Janv. → Avr. 2026' })
   })
 
@@ -209,7 +209,7 @@ describe('buildWrappedView — plusieurs années', () => {
     const ds = buildTripDataset(parsed.data.trips, index, '2026-06-30')
     const view = buildWrappedView(computeWrappedStats(ds, { kind: 'all' }))
     expect(view.d).toMatchObject({ big: '2 ans', bigA: '2025', bigB: '2026', years: ['2025', '2026'] })
-    expect(view.teaser).toMatchObject({ eyebrow: 'SNCF Wrapped · De 2025 à 2026', big: '2', bigUnit: 'ans', bigIsYear: false, title: 'Tes années sur les rails' })
+    expect(view.teaser).toMatchObject({ eyebrow: 'SNCF Wrapped · De 2025 à 2026', big: '2', bigUnit: 'ans', title: 'Tes années sur les rails' })
     expect(view.sections.find((s) => s.id === 'map')!.name).toBe('Tes lignes de la période')
     expect(view.budget.bars!.map((b) => b.label)).toEqual(['2025', '2026']) // one bar per year
   })

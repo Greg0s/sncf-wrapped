@@ -193,12 +193,18 @@ export function Recap({ view, meta, index }: { view: WrappedView; meta: SectionM
           {/* Not a staggered item: it appears last, when the line reaches it (useStops). */}
           <div className="pn-endcta" data-endcta="">
             <div className="pn-endcta-inner w-share-row" data-endcta-inner="">
-              <button type="button" className="w-dl" onClick={() => void handleDownload()} disabled={downloading} data-umami-event="recap-download">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
-                </svg>
-                Télécharger
-              </button>
+              <span className="w-dl-wrap">
+                <button type="button" className="w-dl" onClick={() => void handleDownload()} disabled={downloading} data-umami-event="recap-download">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12M7 11l5 5 5-5M4 20h16" />
+                  </svg>
+                  Télécharger
+                </button>
+                {/* Centred under the button, out of the flow so the terminus line still meets the button's middle. */}
+                <span className="w-status" aria-live="polite">
+                  {status}
+                </span>
+              </span>
               <button
                 type="button"
                 className="w-icon"
@@ -214,9 +220,6 @@ export function Recap({ view, meta, index }: { view: WrappedView; meta: SectionM
               </button>
             </div>
           </div>
-          <span className="w-status" aria-live="polite">
-            {status}
-          </span>
         </div>
       </div>
       <div className="pn-vis" data-item="">
