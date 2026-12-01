@@ -110,8 +110,8 @@ export function ShareCard({ view, format, cardRef, style }: { view: WrappedView;
         {square && (
           <div style={css(`position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 18px; text-align: right; color: #0E1219;`)}>
             {[
-              ['Kilomètres', d.km],
-              ['Budget', `${d.eur} €`],
+              ['Kilomètres', d.cardKm],
+              ['Budget', `${d.cardEur} €`],
             ].map(([label, value]) => (
               <div key={label} style={css(`display: flex; flex-direction: column; gap: 3px;`)}>
                 <div style={css(`font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .65;`)}>{label}</div>
@@ -142,13 +142,13 @@ export function ShareCard({ view, format, cardRef, style }: { view: WrappedView;
               <Heading color={HEADS.km} gap={5}>
                 Kilomètres
               </Heading>
-              <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.km}</div>
+              <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.cardKm}</div>
             </div>
             <div style={css(`min-width: 0;`)}>
               <Heading color={HEADS.budget} gap={5}>
                 Budget
               </Heading>
-              <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.eur} €</div>
+              <div style={css(`font-size: ${bigNum}px; font-weight: 800; letter-spacing: -.045em; line-height: .9; white-space: nowrap;`)}>{d.cardEur} €</div>
             </div>
           </div>
         )}

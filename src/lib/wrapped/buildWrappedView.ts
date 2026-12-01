@@ -1,6 +1,6 @@
 import { CARD_TOP, MONTHS_FR, WEEKDAYS_FR, type WrappedStats } from '../parsing'
 import { abbreviateCityName } from './cityAbbrev'
-import { fmtEur, fmtNum, plural } from './format'
+import { fmtCompact, fmtEur, fmtNum, plural } from './format'
 import { buildFranceMapModel, buildMapModel, type FranceMapModel, type MapModel } from './mapModel'
 import {
   anticipationHeadline,
@@ -57,6 +57,9 @@ export interface DisplayData {
   /** Years covered, in order. */
   years: string[]
   km: string
+  /** Totals as the shareable card shows them: "236k" from 100 000 on (`fmtCompact`). */
+  cardKm: string
+  cardEur: string
   trips: string
   tripsLabel: string
   eur: string
@@ -352,9 +355,11 @@ export function buildWrappedView(s: WrappedStats): WrappedView {
     bigB: s.display.bigEnd,
     years: s.years.map(String),
     km: fmtNum(distance.estimatedKm),
+    cardKm: fmtCompact(distance.estimatedKm),
     trips: fmtNum(s.tripCount),
     tripsLabel: plural(s.tripCount, 'trajet', 'trajets'),
     eur: fmtNum(spend.totalEur),
+    cardEur: fmtCompact(spend.totalEur),
   }
 
   return {

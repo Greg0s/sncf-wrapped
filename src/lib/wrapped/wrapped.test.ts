@@ -5,7 +5,7 @@ import stationData from '../parsing/data/gares.json'
 import { accentFor } from './accents'
 import { buildWrappedView } from './buildWrappedView'
 import { abbreviateCityName } from './cityAbbrev'
-import { fmtEur, fmtNum, plural } from './format'
+import { fmtCompact, fmtEur, fmtNum, plural } from './format'
 import { FULL_FRAME, arcPath, computeFrame, evaluateMap, showsOutline } from './mapModel'
 import { anticipationHeadline, anticipationNote, earthPhrase, kmHeadline } from './phrases'
 import { regionOf } from './regions'
@@ -43,6 +43,9 @@ describe('formats', () => {
     expect(fmtEur(63.7)).toBe('64 €')
     expect(fmtEur(1.5)).toBe('1,50 €')
     expect(fmtEur(9)).toBe('9 €')
+  })
+  it('abrège les totaux de la carte à partager à partir de 6 chiffres', () => {
+    expect([99_999, 100_000, 236_069, 999_499, 999_600, 2_190_928].map(fmtCompact)).toEqual(['99 999', '100k', '236k', '999k', '1M', '2,2M'])
   })
   it('accorde 0 et 1 au singulier', () => {
     expect([0, 1, 2].map((n) => plural(n, 'trajet', 'trajets'))).toEqual(['trajet', 'trajet', 'trajets'])
