@@ -157,7 +157,7 @@ export function LandingDemo({ active }: { active: boolean }) {
       current = i
       const under = (i + screens.length - 1) % screens.length
       screens.forEach((s, j) => {
-        s.style.visibility = j === i || j === under ? 'visible' : 'hidden'
+        s.style.visibility = j === i || j === under ? '' : 'hidden' // never 'visible': it would escape the hidden stop around it
         s.style.zIndex = j === i ? '2' : '1'
       })
       // Stations passed sit above the current one, the ones ahead wait near the bottom.
