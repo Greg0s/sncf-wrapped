@@ -91,7 +91,7 @@
 @media (hover: hover) {
   .stops-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
 }
-.stops-btn:focus-visible, .stops-link:focus-visible, .stops-display:focus-visible, .demo-ctl:focus-visible, .pn-credits a:focus-visible { outline: 2px solid #8DE8FD; outline-offset: 3px; }
+.stops-btn:focus-visible, .stops-link:focus-visible, .stops-display:focus-visible, .demo-ctl:focus-visible, .pn-credits a:focus-visible, button.stops-name:focus-visible { outline: 2px solid #8DE8FD; outline-offset: 3px; }
 
 /* Answers, blurred. */
 .blurlist { display: flex; flex-direction: column; }
@@ -235,7 +235,14 @@
   .sticker-suitcase { width: 150px; right: var(--side); bottom: auto; top: 13%; }
   .sticker-coffee { width: 112px; right: calc(var(--side) + 24px); bottom: 12%; }
   .stops-names { display: block; position: absolute; left: 92px; top: 0; z-index: 50; }
-  .stops-names span { position: absolute; left: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--label); }
+  .stops-name {
+    position: absolute; left: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--label);
+    appearance: none; border: none; background: none; padding: 2px 0; margin: 0; font-family: inherit; border-radius: 3px; outline: none;
+  }
+  button.stops-name { cursor: pointer; transition: color .16s ease; }
+  @media (hover: hover) {
+    button.stops-name:hover { color: var(--fg); }
+  }
   .stops-dot { width: 15px; height: 15px; }
   .stops-display { left: auto; right: var(--side); bottom: 30px; width: 330px; height: 62px; padding: 0 18px; }
   .stops-display-ring { width: 13px; height: 13px; }

@@ -112,7 +112,7 @@ export function Landing({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [settled, setSettled] = useState(0);
-  useStops(root, { stops: STOPS, onSettle: setSettled, paused: Boolean(modal) });
+  const controls = useStops(root, { stops: STOPS, onSettle: setSettled, paused: Boolean(modal) });
 
   return (
     <div className="stops is-landing" ref={root}>
@@ -261,7 +261,7 @@ export function Landing({
           </div>
         </Panel>
 
-        <StopsLine stops={STOPS} />
+        <StopsLine stops={STOPS} onSelect={(i) => controls.current?.goTo(i)} />
       </div>
       {modal}
     </div>

@@ -14,7 +14,7 @@ function ArrowDown() {
   )
 }
 
-export function StopsLine({ stops }: { stops: readonly Stop[] }) {
+export function StopsLine({ stops, onSelect }: { stops: readonly Stop[]; onSelect?: (index: number) => void }) {
   return (
     <>
       <svg className="stops-rings" aria-hidden="true">
@@ -30,12 +30,18 @@ export function StopsLine({ stops }: { stops: readonly Stop[] }) {
       {stops.map((_, i) => (
         <span key={i} className="stops-dot" data-dot="" />
       ))}
-      <div className="stops-names" aria-hidden="true">
-        {stops.map((s, i) => (
-          <span key={i} data-name="">
-            {s.name}
-          </span>
-        ))}
+      <div className="stops-names" aria-hidden={onSelect ? undefined : 'true'}>
+        {stops.map((s, i) =>
+          onSelect ? (
+            <button key={i} type="button" className="stops-name" data-name="" onClick={() => onSelect(i)}>
+              {s.name}
+            </button>
+          ) : (
+            <span key={i} className="stops-name" data-name="">
+              {s.name}
+            </span>
+          ),
+        )}
       </div>
       <button type="button" className="stops-display" data-display="">
         <span className="stops-display-ring" />
