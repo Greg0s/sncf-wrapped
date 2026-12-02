@@ -322,7 +322,10 @@ export function useStops(
         else {
           gliding = false
           track!.style.scrollSnapType = ''
-          cooldown = performance.now() + 260
+          // Short guard, not a fixed pause: by the time a stop's own glide (~1s) ends, a flick's momentum
+          // has usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail
+          // of the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
+          cooldown = performance.now() + 60
         }
       }
       glideFrame = requestAnimationFrame(step)
