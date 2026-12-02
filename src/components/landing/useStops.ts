@@ -387,7 +387,15 @@ export function useStops(
     window.addEventListener('keydown', onKey)
     display.addEventListener('click', onDisplay)
     motion.addEventListener('change', onMotion)
-    document.fonts?.ready.then(() => buildEndLine()).catch(() => {})
+    document.fonts?.ready
+      .then(() => {
+        // The webfont can shift the end CTA's position, which changes the end line's length: resync its
+        // dashoffset too, or the previous frame's offset (sized for the old length) exposes a sliver of
+        // stroke near the button for a frame.
+        buildEndLine()
+        render()
+      })
+      .catch(() => {})
     measure()
     root.dataset.ready = '' // the line, stations and display were hidden until positioned (landing.css)
     settle()
