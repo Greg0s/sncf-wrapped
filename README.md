@@ -6,7 +6,9 @@
 
 🔗 **[sncfwrapped.mintymoon.app](https://sncfwrapped.mintymoon.app/)**
 
-Votre année sur les rails, façon « Wrapped » : importez l'export de vos données personnelles SNCF Connect et découvrez vos kilomètres, votre budget, vos villes, vos itinéraires et votre façon de réserver, écran par écran, avec une carte à partager.
+![SNCF Wrapped : « Tes trajets ont des choses à te dire »](public/og.png)
+
+Votre année sur les rails, façon « Wrapped » : importez l'export de vos données personnelles SNCF Connect et découvrez vos kilomètres, votre budget, vos villes, vos itinéraires et votre façon de réserver, arrêt par arrêt le long d'une ligne de train, jusqu'au terminus : une carte à partager.
 
 > Projet personnel, non officiel : il n'est pas affilié à la SNCF.
 
@@ -16,7 +18,7 @@ Votre année sur les rails, façon « Wrapped » : importez l'export de vos donn
 
 ## Obtenir ses données
 
-SNCF Connect n'offre pas d'export en un clic. Le RGPD permet de demander ses données : un e-mail au délégué à la protection des données suffit, la réponse arrive sous un mois. Le site propose une page qui prépare le message (« Obtenir les données »).
+SNCF Connect n'offre pas d'export en un clic. Le RGPD permet de demander ses données : un e-mail au délégué à la protection des données suffit, la réponse arrive sous un mois. Le site propose une page qui prépare le message (« Récupère tes données de voyage »).
 
 ## Ce que le fichier contient (et pas)
 
@@ -39,6 +41,7 @@ Le site est servi sur <http://localhost:5173/>. Ajoutez `?debug` à l'adresse po
 | `npm test` | Tests seuls (dont des centaines d'exports aléatoires : `FUZZ_SEEDS=2500 npm test -- invariants`) |
 | `npm run sample -- out.csv --profile tiny` | Génère un export **fictif** de test (profils : `lyon`, `regional`, `regional-outlier`, `tiny`, `minimal`, `single`, `foreign`, `international`, `corsica`, `roundtrips`, `huge`) |
 | `npm run inspect -- out.csv` | Affiche dans la console ce que l'application calcule pour un export |
+| `npm run og` | Régénère `public/og.png` (aperçu des liens) à partir de la landing, site lancé avec `npm run dev` |
 
 **N'ajoutez jamais un vrai export au dépôt** : il contient votre identité, votre adresse et votre téléphone. Les `*.csv` sont ignorés par git, et ne doivent pas non plus être placés dans `public/` (ce dossier est recopié dans le site déployé).
 
