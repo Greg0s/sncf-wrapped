@@ -322,9 +322,9 @@ export function useStops(
         else {
           gliding = false
           track!.style.scrollSnapType = ''
-          // Short guard, not a fixed pause: by the time a stop's own glide (~1s) ends, a flick's momentum
-          // has usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail
-          // of the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
+          // Short guard, not a fixed pause: by the time a stop's own glide ends, a flick's momentum has
+          // usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail of
+          // the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
           cooldown = performance.now() + 60
         }
       }
@@ -338,8 +338,16 @@ export function useStops(
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return // pinch-zoom, horizontal swipe
       e.preventDefault()
       const now = performance.now()
-      // The rest of the gesture (wheel inertia, trackpad momentum) never moves a second stop.
-      if (gliding || now < cooldown) {
+      // While actually gliding, `gliding` alone blocks a second stop: no need to touch `cooldown` here,
+      // since it was overwritten on every such event it would almost always still be fresh (close to
+      // the glide's own end) once the glide finished, adding a hidden lockout on top of the real one.
+      if (gliding) {
+        wheelDelta = 0
+        return
+      }
+      // After the glide: the rest of the gesture (wheel inertia, trackpad momentum) never moves a
+      // second stop. Only this short post-glide window gets to extend itself on a straggling event.
+      if (now < cooldown) {
         cooldown = Math.max(cooldown, now + MOMENTUM_GUARD_MS)
         wheelDelta = 0
         return
