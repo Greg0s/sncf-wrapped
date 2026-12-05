@@ -13,7 +13,7 @@ import { DIM, INK, REST_TINT, approachingStop, arrival, clamp, itemLift, itemPro
  */
 
 const DESKTOP_MIN_WIDTH = 761 // keep in sync with the 760px breakpoint in landing.css
-const GLIDE_MS = 980
+const GLIDE_MS = 640
 const SETTLE_MS = 120
 const MOMENTUM_GUARD_MS = 160 // a wheel event this soon after the last one still belongs to the same gesture
 const WHEEL_THRESHOLD = 24 // px of accumulated delta before a gesture counts (filters trackpad jitter)
@@ -322,10 +322,10 @@ export function useStops(
         else {
           gliding = false
           track!.style.scrollSnapType = ''
-          // Short guard, not a fixed pause: by the time a stop's own glide (~1s) ends, a flick's momentum
-          // has usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail
-          // of the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
-          cooldown = performance.now() + 60
+          // Short guard, not a fixed pause: by the time a stop's own glide ends, a flick's momentum has
+          // usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail of
+          // the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
+          cooldown = performance.now() + 30
         }
       }
       glideFrame = requestAnimationFrame(step)
