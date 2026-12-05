@@ -177,7 +177,9 @@ export function useStops(
         const name = names[i]
         if (name) {
           name.style.top = `${y.toFixed(1)}px`
-          name.style.opacity = Math.abs(t) < 0.5 ? '0' : t < 0 ? (0.5 * (1 - smoothstep(0, 0.7, -t))).toFixed(3) : '0.75'
+          // A passed name fades in as it clears the headline, then stays put (dimmer than an upcoming one):
+          // it's still a working link back to its section, not just a travelled marker.
+          name.style.opacity = Math.abs(t) < 0.5 ? '0' : t < 0 ? (0.5 * smoothstep(0, 0.6, -t)).toFixed(3) : '0.75'
         }
       })
 
