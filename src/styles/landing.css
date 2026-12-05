@@ -122,6 +122,9 @@
 .stops[data-ready] :is(.stops-rail-done, .stops-rail-todo, .stops-endline, .stops-dot, .stops-names) { opacity: 1; }
 .stops[data-ready] .stops-display { transition: none; } /* its opacity is driven per frame from then on */
 .stops-rail-done { position: absolute; top: 0; left: calc(var(--rail-x) - 1.5px); width: 3px; z-index: 45; border-radius: 2px; background: var(--rail, #8DE8FD); }
+/* PROTOTYPE variant C: widen the rail's hit area well past its 3px visual width. */
+.stops-rail-done { pointer-events: auto; cursor: pointer; }
+.stops-rail-done::before { content: ""; position: absolute; inset: 0 -20px; }
 /* Track still to travel: a light rail with sleepers, fading out at the bottom. */
 .stops-rail-todo {
   position: absolute; bottom: 0; left: calc(var(--rail-x) - 6px); width: 12px; z-index: 45;
@@ -239,10 +242,16 @@
     position: absolute; left: 0; transform: translateY(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--label);
     appearance: none; border: none; background: none; padding: 2px 0; margin: 0; font-family: inherit; border-radius: 3px; outline: none;
   }
-  button.stops-name { cursor: pointer; transition: color .16s ease; }
+  button.stops-name { cursor: pointer; transition: color .16s ease, opacity .16s ease; }
   @media (hover: hover) {
-    button.stops-name:hover { color: var(--fg); }
+    button.stops-name:hover { color: var(--fg); opacity: 1 !important; }
   }
+  button.stops-name:focus-visible { opacity: 1 !important; }
+  /* PROTOTYPE variant B */
+  .stops-dot { cursor: pointer; pointer-events: auto; }
+  .stops-name.is-dot-hover { opacity: 1 !important; }
+  /* PROTOTYPE variant C */
+  .stops.is-rail-hover .stops-name { opacity: .75 !important; color: var(--fg); transition: opacity .2s ease, color .2s ease; }
   .stops-dot { width: 15px; height: 15px; }
   .stops-display { left: auto; right: var(--side); bottom: 30px; width: 330px; height: 62px; padding: 0 18px; }
   .stops-display-ring { width: 13px; height: 13px; }

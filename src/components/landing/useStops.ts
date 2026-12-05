@@ -177,9 +177,7 @@ export function useStops(
         const name = names[i]
         if (name) {
           name.style.top = `${y.toFixed(1)}px`
-          // A passed name fades in as it clears the headline, then stays put (dimmer than an upcoming one):
-          // it's still a working link back to its section, not just a travelled marker.
-          name.style.opacity = Math.abs(t) < 0.5 ? '0' : t < 0 ? (0.5 * smoothstep(0, 0.6, -t)).toFixed(3) : '0.75'
+          name.style.opacity = Math.abs(t) < 0.5 ? '0' : t < 0 ? (0.5 * (1 - smoothstep(0, 0.7, -t))).toFixed(3) : '0.75'
         }
       })
 
@@ -367,6 +365,22 @@ export function useStops(
     const onDisplay = () => glide(current() + 1)
     controls.current.goTo = (k: number) => glide(k)
 
+    // PROTOTYPE variant B: hovering a (visible) station dot reveals its name.
+    const dotHandlers = dots.map((dot, i) => {
+      const name = names[i]
+      const enter = () => name?.classList.add('is-dot-hover')
+      const leave = () => name?.classList.remove('is-dot-hover')
+      dot.addEventListener('mouseenter', enter)
+      dot.addEventListener('mouseleave', leave)
+      return { dot, enter, leave }
+    })
+
+    // PROTOTYPE variant C: hovering the travelled rail reveals every passed name at once.
+    const onRailEnter = () => root!.classList.add('is-rail-hover')
+    const onRailLeave = () => root!.classList.remove('is-rail-hover')
+    railDone.addEventListener('mouseenter', onRailEnter)
+    railDone.addEventListener('mouseleave', onRailLeave)
+
     function measure() {
       const k = current()
       L = layoutOf(root!)
@@ -415,6 +429,12 @@ export function useStops(
       window.removeEventListener('keydown', onKey)
       display.removeEventListener('click', onDisplay)
       motion.removeEventListener('change', onMotion)
+      dotHandlers.forEach(({ dot, enter, leave }) => {
+        dot.removeEventListener('mouseenter', enter)
+        dot.removeEventListener('mouseleave', leave)
+      })
+      railDone.removeEventListener('mouseenter', onRailEnter)
+      railDone.removeEventListener('mouseleave', onRailLeave)
     }
   }, [rootRef, count])
 
