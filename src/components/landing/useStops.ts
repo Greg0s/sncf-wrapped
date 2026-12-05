@@ -373,6 +373,18 @@ export function useStops(
     const onDisplay = () => glide(current() + 1)
     controls.current.goTo = (k: number) => glide(k)
 
+    // A passed stop's name fades out once it's a bit behind (see above): hovering its (still visible,
+    // dimmed) station dot brings it back, so the summary still works to jump back once a name itself
+    // isn't visible to click directly.
+    const dotHovers = dots.map((dot, i) => {
+      const name = names[i]
+      const enter = () => name?.classList.add('is-shown')
+      const leave = () => name?.classList.remove('is-shown')
+      dot.addEventListener('mouseenter', enter)
+      dot.addEventListener('mouseleave', leave)
+      return { dot, enter, leave }
+    })
+
     function measure() {
       const k = current()
       L = layoutOf(root!)
@@ -421,6 +433,10 @@ export function useStops(
       window.removeEventListener('keydown', onKey)
       display.removeEventListener('click', onDisplay)
       motion.removeEventListener('change', onMotion)
+      dotHovers.forEach(({ dot, enter, leave }) => {
+        dot.removeEventListener('mouseenter', enter)
+        dot.removeEventListener('mouseleave', leave)
+      })
     }
   }, [rootRef, count])
 
