@@ -5,8 +5,8 @@
  * own. This file holds that math, free of the DOM; `useStops.ts` applies it.
  */
 
-export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v))
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+export const clamp = (v: number, lo = 0, hi = 1): number => Math.min(hi, Math.max(lo, v))
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
 /** Hermite smoothstep of `x` between `a` and `b`, clamped to [0, 1]. */
 export function smoothstep(a: number, b: number, x: number): number {
@@ -14,10 +14,10 @@ export function smoothstep(a: number, b: number, x: number): number {
   return t * t * (3 - 2 * t)
 }
 
-export const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+export const easeInOutCubic = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 
 /** CSS-style `cubic-bezier(x1, y1, x2, y2)` timing function, solved for x by Newton then bisection. */
-export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
+export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (x: number) => number {
   const at = (a: number, b: number, t: number) => 3 * a * (1 - t) ** 2 * t + 3 * b * (1 - t) * t * t + t ** 3
   const slope = (a: number, b: number, t: number) => 3 * a * (1 - t) ** 2 + 6 * (b - a) * (1 - t) * t + 3 * (1 - b) * t * t
   return (x: number) => {
@@ -130,7 +130,7 @@ export function itemLift(open: number, n: number, rise = 22): number {
 }
 
 /** Ease-out that overshoots its target by ~10 % before settling (the sticker "pop"). */
-export const easeOutBack = (t: number) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2
+export const easeOutBack = (t: number): number => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2
 
 /**
  * Entrance of the n-th sticker of a section that has opened by `open`: once the text has landed, it pops
@@ -167,7 +167,7 @@ export function approachingStop(p: number, prev: number): number {
  * Arrival at the terminus, from 0 (settled on the stop before it) to 1 (settled on it). The "next stop"
  * display leaves first, then the line runs on to the main button, which appears last.
  */
-export function arrival(p: number, count: number) {
+export function arrival(p: number, count: number): { display: number; line: number; button: number } {
   const a = clamp(p - (count - 2))
   return { display: 1 - smoothstep(0.15, 0.55, a), line: smoothstep(0.45, 1, a), button: smoothstep(0.78, 1, a) }
 }

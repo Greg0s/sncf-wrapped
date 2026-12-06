@@ -34,9 +34,9 @@ export const ROUTES: Record<Route, { slug: string; title: string; description: s
 }
 
 /** Path of a route, under Vite's base: `/mentions-legales/`. */
-export const pathOf = (route: Route) => BASE + ROUTES[route].slug
+export const pathOf = (route: Route): string => BASE + ROUTES[route].slug
 
-export const canonicalOf = (route: Route) => SITE_ORIGIN + pathOf(route)
+export const canonicalOf = (route: Route): string => SITE_ORIGIN + pathOf(route)
 
 /** Route for a location pathname; tolerates a missing trailing slash. Anything unknown is the landing. */
 export function routeOf(pathname: string): Route {
@@ -49,7 +49,7 @@ export function routeOf(pathname: string): Route {
  * Click handler for an in-site `<a href>`: plain left clicks navigate in place, while modified clicks
  * (new tab, download…) keep the browser's default behaviour.
  */
-export function linkClick(go: () => void) {
+export function linkClick(go: () => void): (e: MouseEvent<HTMLAnchorElement>) => void {
   return (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
@@ -58,7 +58,7 @@ export function linkClick(go: () => void) {
 }
 
 /** Points the document's title, description and canonical at a route, after a client-side navigation. */
-export function applyHead(route: Route) {
+export function applyHead(route: Route): void {
   const { title, description } = ROUTES[route]
   const url = canonicalOf(route)
   document.title = title
