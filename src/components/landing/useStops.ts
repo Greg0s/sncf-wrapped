@@ -101,6 +101,7 @@ export function useStops(
     const rings = all<SVGCircleElement>(root, '[data-ring]')
     const dots = all<HTMLElement>(root, '[data-dot]')
     const names = all<HTMLElement>(root, '[data-name]')
+    const rail = root.querySelector<HTMLElement>('[data-rail]')!
     const railDone = root.querySelector<HTMLElement>('[data-rail-done]')!
     const railTodo = root.querySelector<HTMLElement>('[data-rail-todo]')!
     const display = root.querySelector<HTMLButtonElement>('[data-display]')!
@@ -180,6 +181,10 @@ export function useStops(
           name.style.opacity = Math.abs(t) < 0.5 ? '0' : t < 0 ? (0.5 * (1 - smoothstep(0, 0.7, -t))).toFixed(3) : '0.75'
         }
       })
+
+      const nearest = clamp(Math.round(p), 0, N - 1)
+      rail.setAttribute('aria-valuenow', String(nearest))
+      rail.setAttribute('aria-valuetext', stopAt(nearest).name)
 
       // Display: its colour and the "next stop" name follow the scroll continuously, then it leaves at the terminus.
       const j = clamp(Math.floor(p), 0, N - 1)
