@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { linkClick, pathOf } from '../../lib/routes'
-import { DATA_REQUEST_STEPS } from '../../lib/structuredData'
+import { DATA_REQUEST_STEPS, FAQ_ITEMS } from '../../lib/structuredData'
 import { BackLink, PageFoot, PageIntro } from '../Page'
 import { EnvelopeSticker } from '../Stickers'
 
@@ -177,6 +177,15 @@ export function DataRequestPage({ backHome, openLegal }: { backHome: () => void;
         </ol>
       </div>
       <p className="page-note">Le mail part de ta boîte, à {MAIL_TO}. Ce site n’en voit rien.</p>
+      <section className="faq">
+        <h2>Questions fréquentes</h2>
+        {FAQ_ITEMS.map((item) => (
+          <div key={item.q}>
+            <h3>{item.q}</h3>
+            <p>{item.a}</p>
+          </div>
+        ))}
+      </section>
       <PageFoot>
         <a href={pathOf('legal')} onClick={linkClick(openLegal)}>
           Mentions légales
