@@ -322,10 +322,12 @@ export function useStops(
         else {
           gliding = false
           track!.style.scrollSnapType = ''
-          // Short guard, not a fixed pause: by the time a stop's own glide ends, a flick's momentum has
-          // usually already died down. onWheel's MOMENTUM_GUARD_MS keeps extending this while a tail of
-          // the same gesture is still arriving, so a deliberate next scroll isn't stuck waiting on it.
-          cooldown = performance.now() + 60
+          // Grant the same window onWheel then extends on every straggling event (MOMENTUM_GUARD_MS):
+          // granting less here let a tail event spaced further than the grant, but still well inside
+          // MOMENTUM_GUARD_MS, slip past the "now < cooldown" check and re-accumulate as a fresh gesture
+          // (issue #133). A deliberate next scroll still isn't stuck waiting on it: this is one guard
+          // window, not a fixed pause.
+          cooldown = performance.now() + MOMENTUM_GUARD_MS
         }
       }
       glideFrame = requestAnimationFrame(step)
