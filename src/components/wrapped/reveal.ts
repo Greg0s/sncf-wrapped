@@ -173,7 +173,7 @@ function setBar(bar: HTMLElement, on: boolean, i: number) {
 }
 
 /** Plays a stop's reveals: numbers roll, bars grow. */
-export function playPanel(panel: HTMLElement) {
+export function playPanel(panel: HTMLElement): void {
   panel.querySelectorAll<HTMLElement>('[data-bar]').forEach((bar, i) => setBar(bar, true, i))
   panel.querySelectorAll<HTMLElement>('[data-roll]').forEach((node) => {
     if (prefersReducedMotion()) {
@@ -185,7 +185,7 @@ export function playPanel(panel: HTMLElement) {
 }
 
 /** Puts a stop back to its initial state (zeroed numbers, empty bars), ready to play again. */
-export function resetPanel(panel: HTMLElement) {
+export function resetPanel(panel: HTMLElement): void {
   panel.querySelectorAll<HTMLElement>('[data-bar]').forEach((bar, i) => setBar(bar, false, i))
   panel.querySelectorAll<HTMLElement>('[data-roll]').forEach((node) => {
     stopCycle(node)

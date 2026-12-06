@@ -23,8 +23,8 @@ export function weekdayOf(date: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
 }
 
-export const monthOf = (date: string) => date.slice(0, 7)
-export const yearOf = (date: string) => Number(date.slice(0, 4))
+export const monthOf = (date: string): string => date.slice(0, 7)
+export const yearOf = (date: string): number => Number(date.slice(0, 4))
 
 /** Number of days in a YYYY-MM month. */
 export function daysInMonth(month: string): number {
