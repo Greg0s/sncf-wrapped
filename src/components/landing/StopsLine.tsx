@@ -22,8 +22,10 @@ export function StopsLine({ stops, onSelect }: { stops: readonly Stop[]; onSelec
           <circle key={i} data-ring="" r="0" stroke={s.accent} />
         ))}
       </svg>
-      <div className="stops-rail-done" data-rail-done="" />
-      <div className="stops-rail-todo" data-rail-todo="" />
+      <div data-rail="" role="progressbar" aria-label="Avancement" aria-valuemin={0} aria-valuemax={stops.length - 1}>
+        <div className="stops-rail-done" data-rail-done="" />
+        <div className="stops-rail-todo" data-rail-todo="" />
+      </div>
       <svg className="stops-endline" data-endline="" aria-hidden="true">
         <path />
       </svg>
