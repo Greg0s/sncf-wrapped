@@ -4,6 +4,7 @@
 // index.html…), each with its own title, description, canonical and JSON-LD (src/lib/structuredData.ts): GitHub Pages has no rewrites, and a
 // 404.html fallback would answer HTTP 404. Only data-free markup is rendered here, with no file imported.
 // The wrapped view has no URL and stays 100 % client-side (CLAUDE.md constraint #1).
+// Also writes dist/sitemap.xml from the same ROUTES, so it can't drift from the prerendered pages.
 //   npm run build (runs it) — or, on an existing build: vite-node scripts/prerender.tsx
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -56,3 +57,12 @@ for (const route of Object.keys(ROUTES) as Route[]) {
   writeFileSync(file, head(template, route).replace(EMPTY_ROOT, `<div id="root" data-route="${route}">${markup}</div>`))
   console.log(`Prerendered ${route} into ${file} (${(markup.length / 1024).toFixed(1)} kB of HTML)`)
 }
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${(Object.keys(ROUTES) as Route[]).map((route) => `  <url>\n    <loc>${attr(canonicalOf(route))}</loc>\n  </url>`).join('\n')}
+</urlset>
+`
+const sitemapFile = resolve(dist, 'sitemap.xml')
+writeFileSync(sitemapFile, sitemap)
+console.log(`Wrote ${sitemapFile}`)
